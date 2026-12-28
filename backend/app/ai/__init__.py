@@ -1,1 +1,1 @@
-"""AI integration layer (server-side Gemini calls only)."""
+"""Server-side Gemini evaluation and Groq coaching workflows."""

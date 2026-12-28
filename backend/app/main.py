@@ -16,6 +16,7 @@ from app.routers import (
     analytics,
     auth,
     community,
+    coaching,
     companies,
     interviews,
     questions,
@@ -53,6 +54,7 @@ def create_app() -> FastAPI:
     app.include_router(analytics.router, prefix=prefix)
     app.include_router(community.router, prefix=prefix)
     app.include_router(admin.router, prefix=prefix)
+    app.include_router(coaching.router, prefix=prefix)
 
     @app.get(f"{prefix}/health")
     def health() -> dict:

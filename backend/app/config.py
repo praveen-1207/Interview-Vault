@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 7
 
     gemini_api_key: str = ""
+    groq_api_key: str = ""
+    groq_model: str = "llama-3.3-70b-versatile"
     gemini_model: str = "gemini-3.6-flash"
 
     allowed_origins: str = "http://localhost:5173"

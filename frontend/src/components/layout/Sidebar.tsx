@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 
 const baseNav = [
   { to: '/dashboard', label: 'Dashboard', icon: '▦' },
+  { to: '/resume-analyzer', label: 'Resume Analyzer', icon: '▤' },
   { to: '/community', label: 'Community', icon: '🌐' },
   { to: '/saved', label: 'Saved', icon: '★' },
   { to: '/interviews', label: 'My Interviews', icon: '☰' },

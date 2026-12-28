@@ -7,6 +7,7 @@ import { AdminRoute } from '@/features/auth/AdminRoute'
 import { Spinner } from '@/components/ui/Card'
 
 const LandingPage = lazy(() => import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })))
+const Coaching = lazy(() => import('@/pages/Coaching'))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })))
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })))
@@ -63,6 +64,7 @@ export function App() {
               <Route path="/interviews/:id" element={<InterviewDetailPage />} />
               <Route path="/interviews/:id/edit" element={<InterviewFormPage />} />
               <Route path="/questions" element={<QuestionLibraryPage />} />
+              <Route path="/resume-analyzer" element={<Coaching key="resumes" kind="resumes" />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<AdminRoute />}>
                 <Route path="/admin" element={<AdminPage />} />

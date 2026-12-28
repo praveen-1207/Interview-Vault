@@ -7,7 +7,7 @@ Run from the backend/ directory with the venv active:
 Requirements:
 - DATABASE_URL set in backend/.env (local Postgres or Supabase)
 - Server not required: this exercises the app in-process via FastAPI TestClient.
-- GEMINI_API_KEY is optional; the AI step is skipped if it is not configured.
+- Pass --live-gemini to opt in to a configured provider call.
 
 Prints PASS/FAIL/SKIP per step and exits non-zero on failure.
 """
@@ -18,9 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
-from app.main import app  # noqa: E402
+from app.main import app
 
 RESULTS: list[tuple[str, bool | None, str]] = []
 
@@ -39,7 +39,7 @@ def main() -> int:
         # 1. Register
         r = client.post("/api/v1/auth/register",
                         json={"name": "Smoke Tester", "email": email, "password": password})
-        record("register", r.status_code == 201, r.text[:120])
+        record("register", r.status_code == 201, str(r.status_code))
         if r.status_code != 201:
             return 1
         payload = r.json()
@@ -74,10 +74,10 @@ def main() -> int:
         question_id = r.json()["id"]
 
         # 6. AI analysis (optional)
-        r = client.post(f"/api/v1/questions/{question_id}/analyze", headers=headers)
-        if r.status_code == 503:
-            record("ai analysis", None, "GEMINI_API_KEY not set — skipped")
+        if "--live-gemini" not in sys.argv:
+            record("ai analysis", None, "use --live-gemini to enable")
         else:
+            r = client.post(f"/api/v1/questions/{question_id}/analyze", headers=headers)
             ok = r.status_code == 200 and bool(r.json().get("question", {}).get("ai_answer"))
             record("ai analysis", ok, r.text[:120])
 
@@ -109,7 +109,12 @@ def main() -> int:
 
         # 11. refresh token rotation
         r = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh})
-        record("auth/refresh", r.status_code == 200 and r.json()["access_token"] != access)
+        # Access JWTs issued within the same second may be identical.
+        rotated = r.status_code == 200 and r.json()["refresh_token"] != refresh
+        if rotated:
+            replay = client.post("/api/v1/auth/refresh", json={"refresh_token": refresh})
+            rotated = replay.status_code == 401
+        record("auth/refresh", rotated)
 
         # 12. unauthorized access is rejected
         r = client.get("/api/v1/interviews")

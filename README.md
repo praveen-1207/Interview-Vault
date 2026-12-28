@@ -244,7 +244,7 @@ Interactive docs: `http://localhost:8000/docs` (Swagger).
 ## Testing
 
 ```bash
-# Backend — full API smoke test (needs DATABASE_URL; AI step auto-skips without GEMINI_API_KEY)
+# Backend — use a disposable DATABASE_URL. Add --live-gemini to opt in to a provider call.
 cd backend
 .venv\Scripts\python.exe scripts\smoke_test.py
 
@@ -259,6 +259,10 @@ questions → verify questions appear in Community for both users → verify ans
 AI feedback, notes, and identity are absent from community responses → verify each
 user only sees their own interviews → filter/search community questions → update
 status → delete → logout → verify 401s on protected routes without a token.
+
+## Resume Analyzer
+
+Apply backend/migrations/003_coaching.sql with pgvector available. Set GROQ_API_KEY on the backend. The first scan downloads the local embedding model. Estimates use questions for the selected role.
 
 ## Deployment
 
