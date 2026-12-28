@@ -5,7 +5,7 @@ Run from the backend/ directory with the venv active:
     .venv\\Scripts\\python.exe scripts\\smoke_test.py
 
 Requirements:
-- DATABASE_URL set in backend/.env (local Postgres or Supabase)
+- DATABASE_URL set in backend/.env (local Postgres or Neon)
 - Server not required: this exercises the app in-process via FastAPI TestClient.
 - Pass --live-gemini to opt in to a configured provider call.
 

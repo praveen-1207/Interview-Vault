@@ -30,10 +30,10 @@ response, the explanation, and the concepts you missed) for every question.
 |------------|-------------------------------------------------------------------|
 | Frontend   | React 18 + TypeScript, Vite, Tailwind CSS, React Router, Axios, React Hook Form + Zod, TanStack Query, Chart.js |
 | Backend    | Python FastAPI, SQLAlchemy 2.0, Pydantic v2                        |
-| Database   | PostgreSQL (Supabase)                                              |
+| Database   | PostgreSQL (Neon)                                              |
 | Auth       | JWT (access + refresh rotation), bcrypt                            |
 | AI         | Google Gemini (`gemini-3.6-flash`), server-side via httpx REST      |
-| Deploy     | Vercel (frontend) · Render/Railway (backend) · Supabase (DB)       |
+| Deploy     | Vercel (frontend and optional API) · Render/Railway (API) · Neon (Postgres) |
 
 ## Architecture
 
@@ -41,9 +41,9 @@ response, the explanation, and the concepts you missed) for every question.
 Browser (React SPA on Vercel)
         │  HTTPS + Bearer JWT (access token)
         ▼
-  FastAPI (REST /api/v1 on Render/Railway)
+  FastAPI (REST /api/v1 on Vercel Functions or Render/Railway)
         │
-        ├── PostgreSQL (Supabase)   — relational data
+        ├── PostgreSQL (Neon)   — relational data
         └── Google Gemini           — AI analysis, server-side only
 ```
 
@@ -93,7 +93,7 @@ refresh_tokens (id PK, user_id FK, token_hash UNIQUE, expires_at, created_at)
 
 - Node.js 18+ with npm
 - Python 3.12+
-- PostgreSQL 14+ (local or Supabase)
+- PostgreSQL 14+ (local or Neon)
 - A Google AI Studio API key only if you want to use AI answer analysis
 
 The frontend and backend run as two separate development processes. Start the
@@ -102,17 +102,15 @@ to `http://localhost:8000`; the backend serves the API under `/api/v1`.
 
 ### 1. Create a PostgreSQL database
 
-Create a database named `interviewvault` locally, or create a Supabase project and
-copy its PostgreSQL connection string. The backend creates its tables at startup.
+From the repository root, sign in with the Neon CLI and link your project. The app uses PostgreSQL only. Authentication remains in FastAPI.
 
-Use a SQLAlchemy/psycopg connection URL, for example:
-
-```text
-postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/interviewvault
+```powershell
+npm install
+neon init -y --org-id org-bold-dawn-99646300 --project-id shy-frog-65019733 --branch production --services postgres
+neon deploy
 ```
 
-For Supabase, use the connection string supplied by the project and ensure it uses
-the `postgresql+psycopg://` driver prefix.
+The CLI writes DATABASE_URL and DATABASE_URL_UNPOOLED to the ignored root .env.local. The backend reads them from either working directory. Environment variables override local files. Keep both URLs server-side.
 
 ### 2. Configure and run the backend
 
@@ -121,16 +119,17 @@ In PowerShell:
 ```powershell
 cd backend
 py -3.12 -m venv .venv
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Edit `backend/.env` and set at least `DATABASE_URL` and a long random `JWT_SECRET`.
+Edit `backend/.env` and set a long random `JWT_SECRET`.
 Set `GEMINI_API_KEY` to enable AI evaluations; the rest of the app can run without
 it. Then start the API from the `backend` directory:
 
 ```powershell
+.\.venv\Scripts\python.exe -m app.ai.setup
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
@@ -146,28 +145,18 @@ Backend `.env` keys:
 
 | Variable                     | Description                                   |
 |------------------------------|-----------------------------------------------|
-| `DATABASE_URL`               | `postgresql+psycopg://…` (local or Supabase)  |
-| `JWT_SECRET`                 | Long random string; generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `DATABASE_URL`               | `postgresql+psycopg://…` (local or Neon)  |
+| `JWT_SECRET`                 | Random secret of at least 32 characters; generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES`| 15                                            |
 | `REFRESH_TOKEN_EXPIRE_DAYS`  | 7                                             |
 | `GEMINI_API_KEY`             | from https://aistudio.google.com/apikey        |
 | `GEMINI_MODEL`               | `gemini-3.6-flash`                            |
-| `ALLOWED_ORIGINS`            | Comma-separated browser origins for CORS       |
+| `ALLOWED_ORIGINS`            | Comma-separated explicit browser origins for CORS |
 | `ADMIN_EMAILS`                | Optional comma-separated emails to promote to admin |
 
-> Tables are auto-created on first boot (`create_all`). For production, switch to
-> Alembic migrations.
+#### Schema management
 
-#### Existing database migration
-
-If upgrading a database that already has the original InterviewVault schema and
-`001_community_sharing.sql` applied, run
-`backend/migrations/002_community_question_workflow.sql` once in the database's
-SQL console (for example, the Supabase SQL Editor) before starting the updated
-backend. It adds the interview type, per-question difficulty, an idempotency key,
-and the `in_progress` status without deleting existing data. A brand-new database
-can be created from the current SQLAlchemy models on first startup and does not
-need this upgrade migration.
+Use `npm run db:setup` with the backend environment activated. Setup creates missing tables from the current ORM, checks for missing columns and installs the coaching schema and checkpoints. Historical 001 and 002 scripts target older table layouts. Reconcile existing schemas before upgrading. Neon traffic uses the pooled URL and schema setup uses the direct URL.
 
 ### 3. Configure and run the frontend
 
@@ -175,7 +164,7 @@ Open a second terminal at the project root and run:
 
 ```powershell
 cd frontend
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm install
 npm run dev
 ```
@@ -273,18 +262,29 @@ See [AI coaching setup, migration and architecture](docs/03-coaching.md) for Gro
 4. Add `VITE_API_URL=https://your-backend.onrender.com/api/v1` as a Vercel
    environment variable for Production and Preview deployments.
 
-### Backend (Render / Railway)
+### Backend (Vercel, Render, or Railway)
 
-1. Create a new web service from the repo, root directory `backend`.
-2. Build: `pip install -r requirements.txt`. Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
-3. Set env vars: `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, and
-   `ALLOWED_ORIGINS` to include your Vercel production URL.
+For Vercel, create a separate project from the same repo and set **Root
+Directory** to `backend`. The Python function entry point is `api/index.py`;
+`backend/vercel.json` rewrites requests to the FastAPI app. Vercel installs
+`requirements.txt`; leave the build and output directory settings at their
+defaults. Set `DATABASE_URL`, `JWT_SECRET`, and `ALLOWED_ORIGINS` in the
+project's environment variables. `GEMINI_API_KEY` is optional and is needed
+only for AI evaluations. Set `ALLOWED_ORIGINS` to the exact frontend origin.
 
-### Database (Supabase)
+The backend skips `create_all` on Vercel to avoid database DDL during function
+cold starts. Ensure the production database already has the schema expected by
+the current SQLAlchemy models before deploying; the checked-in SQL migrations
+must be reviewed against those models before use.
 
-1. Create a project → copy the connection string from **Settings → Database**.
-2. Set `DATABASE_URL=postgresql+psycopg://postgres.<ref>:<password>@<host>:5432/postgres?sslmode=require`.
-3. The backend auto-creates tables on first boot.
+For Render or Railway, create a web service from the repo with root directory
+`backend`. Build: `pip install -r requirements.txt`. Start:
+`uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Set `DATABASE_URL`,
+`JWT_SECRET`, `GEMINI_API_KEY` (optional), and `ALLOWED_ORIGINS`.
+
+### Database (Neon)
+
+Use the pooled URL for application traffic and the direct URL for migrations. Preserve the TLS options. SQLAlchemy selects psycopg automatically. From the repository root with the Python environment activated, run `npm run db:setup` once for a new database, then `npm run api`. From another terminal run `npm --prefix frontend ci`, `npm run build` and `npm run dev`. Never use the historical SQL scripts as a fresh schema. For hosting, set the API's DATABASE_URL to the Neon pooled URL and run setup separately with DATABASE_URL_UNPOOLED. Never expose credentials through VITE_ variables.
 
 ## Roadmap / improvements
 

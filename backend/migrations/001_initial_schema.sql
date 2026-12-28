@@ -1,13 +1,8 @@
 -- ============================================================
 -- InterviewVault — Initial Schema Migration
--- Run this in Supabase Dashboard → SQL Editor → New Query → Run
+-- Historical schema only. For new Neon databases run npm run db:setup instead.
 --
--- Creates the complete schema the backend expects: users, companies,
--- interviews, rounds, questions, analytics. Includes the follow-up
--- reminder columns on `interviews` and the status-lifecycle counts on
--- `analytics` so a fresh database matches the live one exactly.
---
--- Safe to re-run: uses IF NOT EXISTS everywhere.
+-- Archived for upgrades of older installations.
 -- ============================================================
 
 -- Users
@@ -94,5 +89,5 @@ CREATE TABLE IF NOT EXISTS analytics (
 
 -- ============================================================
 -- Done. Six tables created: users, companies, interviews,
--- rounds, questions, analytics — matching the Supabase schema.
+-- rounds, questions, analytics — matching the legacy schema.
 -- ============================================================

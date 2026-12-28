@@ -16,7 +16,7 @@ not a CRUD demo. This is exactly what startups ship.
   server state, React Hook Form + Zod for forms, Chart.js for analytics.
 - **Backend (Render/Railway):** FastAPI (async), SQLAlchemy 2.0, Pydantic v2,
   JWT (access + refresh), bcrypt, Gemini REST API.
-- **Database (Supabase Postgres):** relational schema, JSONB not needed — data is
+- **Database (Neon Postgres):** relational schema, JSONB not needed — data is
   deeply relational (Interview → Rounds → Questions).
 
 Why FastAPI over Django/Express? Async performance, automatic OpenAPI docs,
@@ -28,7 +28,7 @@ Browser (React SPA)
       ▼
   FastAPI (REST /api/v1)
       │
-      ├── Postgres (Supabase)
+      ├── Postgres (Neon)
       └── Google Gemini (server-side only, key never shipped)
 ```
 
@@ -61,7 +61,7 @@ automation, PDF export.
 | 5 | Frontend core | Setup, routing, auth UI, forms | 5 |
 | 6 | Frontend features | Interview CRUD, question library, dashboard charts | 5 |
 | 7 | Polish + testing | Validation, empty states, error states, tests | 3 |
-| 8 | Deploy | Vercel + Render + Supabase, env config | 1 |
+| 8 | Deploy | Vercel + Render + Neon, env config | 1 |
 
 ## 5. Database planning
 

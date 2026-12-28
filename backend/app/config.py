@@ -1,4 +1,9 @@
+from pathlib import Path
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND = Path(__file__).resolve().parents[1]
 
 
 class Settings(BaseSettings):
@@ -7,9 +12,15 @@ class Settings(BaseSettings):
     app_name: str = "InterviewVault API"
     api_prefix: str = "/api/v1"
 
-    database_url: str = (
-        "postgresql+psycopg://postgres:postgres@localhost:5432/interviewvault"
-    )
+    database_url: str
+    database_url_unpooled: str | None = None
+
+    @field_validator("database_url", "database_url_unpooled", mode="before")
+    @classmethod
+    def use_psycopg(cls, value: str | None) -> str | None:
+        if value and value.startswith(("postgres://", "postgresql://")):
+            return "postgresql+psycopg://" + value.split("://", 1)[1]
+        return value
 
     jwt_secret: str = "change-me-in-production"
     jwt_algorithm: str = "HS256"
@@ -45,7 +56,11 @@ class Settings(BaseSettings):
         """Lower-cased emails that should be promoted to admin."""
         return {email.strip().lower() for email in self.admin_emails.split(",") if email.strip()}
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=(BACKEND / ".env", BACKEND.parent / ".env", BACKEND.parent / ".env.local"),
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
 
 
 settings = Settings()

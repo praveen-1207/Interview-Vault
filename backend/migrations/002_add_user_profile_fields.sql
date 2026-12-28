@@ -1,6 +1,6 @@
 -- ============================================================
 -- InterviewVault — Migration 002: User profile fields
--- Run this in Supabase Dashboard → SQL Editor → New Query → Run
+-- Historical schema only. For new Neon databases run npm run db:setup instead.
 --
 -- Adds the career + social profile fields used by the Settings page:
 --   occupation, target_role, location, linkedin, github.
