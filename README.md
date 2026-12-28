@@ -260,11 +260,9 @@ AI feedback, notes, and identity are absent from community responses → verify 
 user only sees their own interviews → filter/search community questions → update
 status → delete → logout → verify 401s on protected routes without a token.
 
-## Resume Analyzer
-
-Apply backend/migrations/003_coaching.sql with pgvector available. Set GROQ_API_KEY on the backend. The first scan downloads the local embedding model. Estimates use questions for the selected role.
-
 ## Deployment
+
+See [AI coaching setup, migration and architecture](docs/03-coaching.md) for Groq interviews and resume analysis.
 
 ### Frontend (Vercel)
 

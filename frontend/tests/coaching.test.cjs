@@ -26,6 +26,11 @@ function render(kind, roles) {
   new Function('require', 'exports', outputText)((name) => mocks[name] || require(name), page)
   return renderToStaticMarkup(React.createElement(page.default, { kind }))
 }
+test('interview shows role, experience and question limit', () => {
+  const html = render('sessions', ['Analyst'])
+  for (const value of ['Analyst', 'Experience', 'Question limit', 'Start interview'])
+    assert.ok(html.includes(value))
+})
 test('resume form accepts PDFs and discloses provider', () => {
   const html = render('resumes', ['Developer'])
   assert.match(html, /application\/pdf/)

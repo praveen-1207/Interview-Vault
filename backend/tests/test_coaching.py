@@ -1,25 +1,112 @@
-from uuid import uuid4
+import json
+import os
 import unittest
 from io import BytesIO
 from unittest.mock import MagicMock, patch
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+from sqlalchemy import text
 
+from app.ai.interviewer import Rubric, interview
 from app.ai.provider import require_key
 from app.ai.resume import extract, scanner
 from app.ai.retrieval import Bank, Local
 from app.config import settings
+from app.database import SessionLocal
 from app.main import app
+from app.routers.coaching import owned, run
 from app.services.ai_evaluation_service import _limit
 from app.utils.errors import APIError
 from app.utils.rate_limit import check_rate_limit
 
 Q = {"question": "Explain a join", "source_id": "1", "topic": "SQL"}
+INIT = {
+    "role": "Analyst",
+    "experience": "junior",
+    "difficulty": "easy",
+    "topic": "",
+    "limit": 2,
+    "remaining": 2,
+    "history": [],
+    "status": "active",
+}
+GRADE = {
+    "scores": {k: 5 for k in Rubric.model_fields},
+    "probe": "Which rows survive?",
+    "strength": "Syntax",
+    "gap": "Nulls",
+    "recommendation": "Study joins",
+    "misconception": "",
+}
+ANSWER = Command(resume={"action": "answer", "answer": "Combines rows"})
 
 
 class Coaching(unittest.TestCase):
+    @unittest.skipUnless(
+        os.getenv("COACH_TEST_DB") == "1", "requires isolated migrated test database"
+    )
+    @patch.object(settings, "groq_api_key", "testing")
+    @patch("app.ai.interviewer.retrieve", return_value=[Q])
+    @patch("groq.resources.chat.completions.Completions.create")
+    def test_api_resume(self, create, retrieve):
+        from app.authentication.security import create_access_token
+
+        create.return_value = {
+            "id": "mock",
+            "object": "chat.completion",
+            "model": "mock",
+            "created": 1,
+            "choices": [
+                {
+                    "index": 0,
+                    "finish_reason": "tool_calls",
+                    "message": {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": "sample",
+                                "type": "function",
+                                "function": {
+                                    "name": "Assessment",
+                                    "arguments": json.dumps(GRADE),
+                                },
+                            }
+                        ],
+                    },
+                }
+            ],
+        }
+        with SessionLocal() as db:
+            uid = str(db.scalar(text("select id from users limit 1")))
+        client = TestClient(
+            app, headers={"Authorization": "Bearer " + create_access_token(uid)}
+        )
+        url = "/api/v1/coach/sessions"
+        result = client.post(
+            url,
+            json={k: INIT[k] for k in ("role", "limit", "difficulty", "experience")},
+        )
+        self.assertEqual(result.status_code, 200, result.text)
+        path = url + "/" + result.json()["id"]
+        payload = {"action": "answer", "answer": "Combines rows", "revision": 0}
+        response = client.post(path + "/turn", json=payload)
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(client.get(path).json()["data"]["current"]["generated"])
+        self.assertEqual(client.post(path + "/turn", json=payload).status_code, 409)
+        self.assertEqual(
+            client.post(path + "/turn", json={"action": "end", "revision": 1}).json()[
+                "data"
+            ]["report"]["overall"],
+            50,
+        )
+        create.assert_called_once()
+
     def test_auth(self):
         self.assertEqual(TestClient(app).get("/api/v1/coach/roles").status_code, 401)
 
@@ -37,6 +124,24 @@ class Coaching(unittest.TestCase):
         ):
             require_key()
         self.assertEqual(e.exception.http_status, 503)
+
+    @patch("app.ai.interviewer.retrieve", return_value=[Q])
+    @patch("app.ai.interviewer.ask", return_value=GRADE)
+    def test_graph(self, ask, retrieve):
+        saver = InMemorySaver()
+        config = {"configurable": {"thread_id": "test"}}
+
+        def step(payload):
+            return interview(None, saver).invoke(payload, config)
+
+        first = step(dict(**INIT, user_id=str(uuid4()), session_id="test"))
+        self.assertEqual(first["current"], Q)
+        self.assertTrue(step(ANSWER)["current"]["generated"])
+        result = step(Command(resume={"action": "skip", "answer": ""}))
+        self.assertEqual(result["report"]["overall"], 50)
+        self.assertEqual(result["report"]["skipped"], 1)
+        ask.assert_called_once()
+        retrieve.assert_called_once()
 
     def test_pdf(self):
         pdf = PdfWriter()
@@ -107,3 +212,22 @@ class Coaching(unittest.TestCase):
         self.assertIn("i.role=:role", str(sql))
         self.assertIn("i.user_id=:uid", str(sql))
         self.assertEqual(params["role"], "Analyst")
+
+    @unittest.skipUnless(
+        os.getenv("COACH_TEST_DB") == "1",
+        "requires isolated migrated test database with a user",
+    )
+    @patch("app.ai.interviewer.retrieve", return_value=[Q])
+    @patch("app.ai.interviewer.ask", return_value=GRADE)
+    def test_postgres(self, ask, retrieve):
+        sid = uuid4()
+        with SessionLocal() as db:
+            uid = str(db.scalar(text("select id from users limit 1")))
+            run(db, uid, sid, dict(**INIT, user_id=uid, session_id=str(sid)))
+        with SessionLocal() as db:
+            with self.assertRaises(APIError):
+                owned(db, str(uuid4()), "sessions", sid)
+            self.assertTrue(run(db, uid, sid, ANSWER).data["current"]["generated"])
+        with SessionLocal() as db:
+            result = run(db, uid, sid, Command(resume={"action": "end", "answer": ""}))
+            self.assertEqual(result.data["report"]["answered"], 1)

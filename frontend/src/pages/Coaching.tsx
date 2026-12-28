@@ -3,6 +3,14 @@ import { useQuery } from '@tanstack/react-query'
 import { api, getErrorMessage } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthContext'
 
+type Question = { question: string; generated?: boolean; topic: string; source_id?: string }
+type Session = {
+  current?: Question
+  history: (Question & { answer: string; score?: number; feedback?: object })[]
+  limit: number
+  remaining: number
+  report?: object
+}
 type Scan = {
   ats: number
   role_match: number
@@ -14,7 +22,7 @@ type Scan = {
   criteria: object
   sources: string[]
 }
-type Entry = { id: string; role: string; data: Scan }
+type Entry = { id: string; role: string; data: Session | Scan }
 type Summary = { id: string; role: string; created_at: string; status?: string }
 const panel = 'space-y-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm'
 
@@ -91,10 +99,12 @@ function ScanReport({ scan }: { scan: Scan }) {
   )
 }
 
-export default function Coaching({ kind }: { kind: 'resumes' }) {
+export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
+  const chat = kind === 'sessions'
   const { user } = useAuth()
   const [entry, setEntry] = useState<Entry>()
   const [offset, setOffset] = useState(0)
+  const [answer, setAnswer] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const path = '/coach/' + kind
@@ -111,6 +121,7 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
     setError('')
     try {
       setEntry(await work())
+      setAnswer('')
       void history.refetch()
     } catch (e) {
       setError(getErrorMessage(e))
@@ -121,12 +132,25 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
   function start(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
-    const payload = form
+    const payload = chat ? { ...Object.fromEntries(form), limit: Number(form.get('limit')) } : form
     void run(async () => (await api.post<Entry>(path, payload)).data)
+  }
+  const session = entry && 'history' in entry.data ? entry.data : undefined
+  function turn(action: string) {
+    void run(
+      async () =>
+        (
+          await api.post<Entry>(path + '/' + entry?.id + '/turn', {
+            action,
+            answer,
+            revision: session?.history.length,
+          })
+        ).data,
+    )
   }
   return (
     <div className="space-y-5 text-sm text-zinc-800">
-      <h1 className="text-xl font-semibold">Resume Analyzer</h1>
+      <h1 className="text-xl font-semibold">{chat ? 'AI Interview' : 'Resume Analyzer'}</h1>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <section className={panel + ' break-words'}>
           {entry ? (
@@ -139,11 +163,77 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
                   onClick={() => {
                     setEntry(undefined)
                     setError('')
+                    setAnswer('')
                   }}
                 >
-                  New scan
+                  New {chat ? 'interview' : 'scan'}
                 </button>
               </div>
+              {session && (
+                <>
+                  {session.history.map((item, i) => (
+                    <div key={i} className="space-y-2">
+                      <p className="mr-6 rounded-lg bg-zinc-100 p-3">
+                        {item.generated ? 'Follow-up' : 'Interviewer'} · {item.question}
+                      </p>
+                      <p className="ml-6 whitespace-pre-wrap rounded-lg bg-indigo-50 p-3">
+                        {item.answer || 'Skipped'}
+                      </p>
+                      {item.feedback && (
+                        <details>
+                          <summary>Feedback · {item.score}/100</summary>
+                          <Details value={item.feedback} />
+                        </details>
+                      )}
+                    </div>
+                  ))}
+                  {session.current && (
+                    <>
+                      <p className="font-medium text-indigo-700">
+                        Question {session.history.length + 1} of {session.limit} ·{' '}
+                        {session.current.generated ? 'AI follow-up' : 'Question bank'} ·{' '}
+                        {session.current.topic}
+                      </p>
+                      <p className="rounded-lg bg-zinc-100 p-3">{session.current.question}</p>
+                      <textarea
+                        aria-label="Your answer"
+                        className="input w-full"
+                        rows={5}
+                        maxLength={4000}
+                        value={answer}
+                        placeholder="Explain your approach…"
+                        onChange={(e) => setAnswer(e.target.value)}
+                        disabled={busy}
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          className="btn-primary"
+                          disabled={busy || !answer.trim()}
+                          onClick={() => turn('answer')}
+                        >
+                          Send answer
+                        </button>
+                        <button className="btn-secondary" disabled={busy} onClick={() => turn('skip')}>
+                          Skip
+                        </button>
+                        <button className="btn-ghost" disabled={busy} onClick={() => turn('end')}>
+                          End interview
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  {session.report && (
+                    <>
+                      <h2 className="text-lg font-semibold">Performance report</h2>
+                      <p>
+                        Average of graded answers. Each rubric dimension has equal weight. Skips are
+                        excluded.
+                      </p>
+                      <Details value={session.report} />
+                    </>
+                  )}
+                </>
+              )}
               {'ats' in entry.data && (
                 <>
                   <ScanReport scan={entry.data} />
@@ -168,9 +258,13 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
             </>
           ) : (
             <form onSubmit={start} className="space-y-4">
-              <p>Upload a text PDF up to 3 MB and 8 pages. Only the structured report is saved.</p>
+              <p>
+                {chat
+                  ? 'Practice real questions and receive personalized follow-ups. Sessions save automatically.'
+                  : 'Upload a text PDF up to 3 MB and 8 pages. Only the structured report is saved.'}
+              </p>
               <p className="text-xs text-zinc-500">
-                Question context and extracted resume content are sent to Groq.
+                Question context and {chat ? 'answers' : 'extracted resume content'} are sent to Groq.
                 Remove sensitive information first.
               </p>
               <label className="block">
@@ -187,6 +281,42 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
               {roles.isLoading && <p>Loading roles…</p>}
               {roles.error && <p role="alert">{getErrorMessage(roles.error)}</p>}
               {roles.data?.length === 0 && <p>Add an interview with questions to unlock a role.</p>}
+              {chat ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label>
+                    Experience
+                    <select className="input w-full" name="experience">
+                      <option>junior</option>
+                      <option>mid</option>
+                      <option>senior</option>
+                    </select>
+                  </label>
+                  <label>
+                    Difficulty
+                    <select className="input w-full" name="difficulty">
+                      <option>easy</option>
+                      <option>medium</option>
+                      <option>hard</option>
+                    </select>
+                  </label>
+                  <label>
+                    Question limit (includes follow-ups)
+                    <input
+                      className="input w-full"
+                      type="number"
+                      name="limit"
+                      required
+                      min={1}
+                      max={15}
+                      defaultValue={5}
+                    />
+                  </label>
+                  <label>
+                    Topic (optional)
+                    <input className="input w-full" name="topic" maxLength={60} />
+                  </label>
+                </div>
+              ) : (
                 <label className="block">
                   Resume
                   <input
@@ -197,14 +327,15 @@ export default function Coaching({ kind }: { kind: 'resumes' }) {
                     name="file"
                   />
                 </label>
+              )}
               <button className="btn-primary" disabled={busy || !roles.data?.length}>
-                Analyze resume
+                {chat ? 'Start interview' : 'Analyze resume'}
               </button>
             </form>
           )}
           {busy && (
             <p role="status" className="animate-pulse">
-              Processing resume…
+              {chat ? 'Interviewer working…' : 'Processing resume…'}
             </p>
           )}
           {error && (

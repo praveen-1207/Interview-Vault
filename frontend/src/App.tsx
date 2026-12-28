@@ -64,6 +64,7 @@ export function App() {
               <Route path="/interviews/:id" element={<InterviewDetailPage />} />
               <Route path="/interviews/:id/edit" element={<InterviewFormPage />} />
               <Route path="/questions" element={<QuestionLibraryPage />} />
+              <Route path="/ai-interview" element={<Coaching key="sessions" kind="sessions" />} />
               <Route path="/resume-analyzer" element={<Coaching key="resumes" kind="resumes" />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route element={<AdminRoute />}>

@@ -6,11 +6,14 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Form, Query, UploadFile
 from fastapi.routing import APIRoute
-from pydantic import BaseModel
+from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.types import Command
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.ai.interviewer import interview
 from app.ai.provider import require_key
 from app.ai.resume import MAX_BYTES, scanner
 from app.ai.retrieval import SOURCE, Bank
@@ -40,7 +43,22 @@ class SafeRoute(APIRoute):
 
 
 router = APIRouter(prefix="/coach", tags=["coaching"], route_class=SafeRoute)
-Kind = Literal["resumes"]
+Kind = Literal["sessions", "resumes"]
+
+
+class Setup(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    role: str = Field(min_length=1, max_length=255)
+    difficulty: Literal["easy", "medium", "hard"]
+    experience: Literal["junior", "mid", "senior"]
+    topic: str = Field(default="", max_length=60)
+    limit: int = Field(ge=1, le=15)
+
+
+class Turn(BaseModel):
+    action: Literal["answer", "skip", "end"]
+    answer: str = Field(default="", max_length=4000)
+    revision: int = Field(ge=0)
 
 
 class Record(BaseModel):
@@ -91,6 +109,31 @@ def owned(db: Session, uid: str, kind: Kind, id: UUID, lock: bool = False) -> Re
     return Record(**row)
 
 
+def run(db: Session, uid: str, id: UUID, payload: dict | Command) -> Record:
+    db.execute(text("SET LOCAL search_path TO coaching, public, extensions"))
+    saver = PostgresSaver(db.connection().connection.driver_connection)
+    config = {"configurable": {"thread_id": f"{uid}/{id}"}}
+    state = interview(db, saver).invoke(payload, config, durability="sync")
+    data = {
+        k: state[k]
+        for k in (
+            "current",
+            "history",
+            "status",
+            "remaining",
+            "limit",
+            "report",
+            "difficulty",
+            "experience",
+            "topic",
+        )
+        if k in state
+    }
+    record = Record(id=id, role=state["role"], data=data)
+    save(db, uid, "sessions", record)
+    return record
+
+
 @router.get("/roles")
 def roles(db: DbSession, user: CurrentUser) -> list[str]:
     return list(
@@ -98,6 +141,49 @@ def roles(db: DbSession, user: CurrentUser) -> list[str]:
             text("SELECT DISTINCT i.role " + SOURCE + " ORDER BY i.role"),
             {"uid": UUID(str(user.id))},
         )
+    )
+
+
+@router.post("/sessions")
+def start(body: Setup, db: DbSession, user: CurrentUser) -> Record:
+    check_rate_limit("coach:" + str(user.id), limit=10)
+    require_key()
+    id = uuid4()
+    return run(
+        db,
+        user.id,
+        id,
+        dict(
+            **body.model_dump(),
+            session_id=str(id),
+            user_id=str(user.id),
+            status="active",
+            history=[],
+            remaining=body.limit,
+        ),
+    )
+
+
+@router.post("/sessions/{id}/turn")
+def turn(id: UUID, body: Turn, db: DbSession, user: CurrentUser) -> Record:
+    check_rate_limit("coach:" + str(user.id), limit=10)
+    record = owned(db, user.id, "sessions", id, True)
+    if record.data["status"] != "active" or body.revision != len(
+        record.data["history"]
+    ):
+        raise APIError("STALE", "Session changed. Reopen it from history.", 409)
+    if body.action == "answer" and not body.answer.strip():
+        raise APIError("EMPTY", "Enter an answer or choose Skip.", 422)
+    return run(
+        db,
+        user.id,
+        id,
+        Command(
+            resume={
+                "action": body.action,
+                "answer": body.answer.strip() if body.action == "answer" else "",
+            }
+        ),
     )
 
 
