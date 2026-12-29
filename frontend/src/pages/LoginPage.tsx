@@ -44,7 +44,7 @@ export function LoginPage() {
   return (
     <AuthCard
       title="Welcome back"
-      subtitle="Sign in to your interview vault"
+      subtitle="Sign in to HirePilot"
       footer={
         <>
           New here?{' '}

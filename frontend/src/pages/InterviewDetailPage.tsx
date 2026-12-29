@@ -144,6 +144,12 @@ export function InterviewDetailPage() {
         </div>
       </div>
 
+      {data.experience_description && (
+        <section className="card p-5">
+          <h2 className="font-semibold">Private interview notes</h2>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{data.experience_description}</p>
+        </section>
+      )}
       <div className="rounded-lg border border-blue-100 bg-blue-50/60 p-4">
         <p className="text-sm font-medium text-blue-950">
           Questions are shared with the Community Library

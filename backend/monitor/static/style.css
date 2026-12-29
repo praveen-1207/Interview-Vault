@@ -40,14 +40,7 @@ nav span {
   padding-left: 14px;
   color: #b9cbe1;
 }
-b {
-  display: inline-block;
-  background: #66ebce;
-  color: #122542;
-  border-radius: 10px;
-  padding: 7px 10px;
-  margin-right: 7px;
-}
+nav img { vertical-align: middle; margin-right: 6px; }
 #exit {
   margin-left: auto;
   background: transparent;

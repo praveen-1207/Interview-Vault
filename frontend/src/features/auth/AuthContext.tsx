@@ -72,7 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   if (error) return (
     <main className="mx-auto max-w-md space-y-4 p-8">
-      <p role="alert">Could not open your development vault. {error}</p>
+      <p role="alert">Could not open your development workspace. {error}</p>
       <button className="btn-primary" onClick={() => window.location.reload()}>Retry</button>
     </main>
   )

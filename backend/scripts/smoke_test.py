@@ -1,4 +1,4 @@
-"""End-to-end smoke test for the InterviewVault API.
+"""End-to-end smoke test for the HirePilot API.
 
 Run from the backend/ directory with the venv active:
 

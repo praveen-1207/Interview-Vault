@@ -5,7 +5,8 @@ const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
 
 export const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? '/api/v1' : 'http://localhost:8000/api/v1')).replace(/\/+$/, '')
 const loopback = ['localhost', '127.0.0.1', '[::1]']
-export const devGuest = import.meta.env.DEV && import.meta.env.VITE_DEV_GUEST === 'true'
+export const demo = /^\/demo(?:\/|$)/.test(window.location.pathname)
+export const devGuest = !demo && import.meta.env.DEV && import.meta.env.VITE_DEV_GUEST === 'true'
   && loopback.includes(window.location.hostname)
   && loopback.includes(new URL(API_BASE_URL, window.location.origin).hostname)
 
@@ -16,9 +17,11 @@ const REFRESH_KEY = devGuest ? 'iv_dev_refresh' : 'iv_refresh'
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: false,
+  adapter: demo ? async config => (await import('./demo')).demoAdapter(config) : undefined,
 })
 
 api.interceptors.request.use((config) => {
+  if (demo) return config
   const token = localStorage.getItem(TOKEN_KEY)
   if (token) {
     config.headers.Authorization = `Bearer ${token}`

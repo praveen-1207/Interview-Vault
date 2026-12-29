@@ -7,7 +7,7 @@ export function ProtectedRoute() {
   const location = useLocation()
 
   if (isLoading) {
-    return <Spinner label="Loading your vault…" />
+    return <Spinner label="Loading HirePilot…" />
   }
 
   if (!user) {

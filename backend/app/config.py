@@ -9,7 +9,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 class Settings(BaseSettings):
     """Application settings loaded from environment variables (.env)."""
 
-    app_name: str = "InterviewVault API"
+    app_name: str = "HirePilot API"
     api_prefix: str = "/api/v1"
 
     database_url: str

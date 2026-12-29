@@ -1,4 +1,4 @@
-"""InterviewVault FastAPI application entry point.
+"""HirePilot FastAPI application entry point.
 
 Run locally:  uvicorn app.main:app --reload
 """

@@ -3,7 +3,7 @@
 ## 1. Why we build it
 
 Interview feedback is the highest-leverage learning material for job seekers, yet it
-lives in chat windows, notes apps, and memory. InterviewVault captures it in one place,
+lives in chat windows, notes apps, and memory. HirePilot captures it in one place,
 and uses Gemini to turn a raw "question + your answer" into a structured learning
 document (correct answer, better response, explanation, missing points).
 

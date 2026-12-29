@@ -20,7 +20,7 @@ export default function Landing() {
           <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <span className="font-bold text-lg">InterviewVault</span>
+          <span className="font-bold text-lg">HirePilot</span>
         </div>
         <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
           <a href="#features">Features</a>
@@ -86,7 +86,7 @@ export default function Landing() {
       </section>
 
       <footer className="px-8 py-8 text-center text-sm text-gray-400 border-t border-gray-100">
-        © {new Date().getFullYear()} InterviewVault. Built for tracking real interview growth.
+        © {new Date().getFullYear()} HirePilot. Built for tracking real interview growth.
       </footer>
     </div>
   );

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { Menu, Plus } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { demo } from '@/lib/api'
 import { Sidebar } from './Sidebar'
 
 const Coaching = lazy(() => import('@/pages/Coaching'))
@@ -60,6 +61,12 @@ export function AppLayout() {
     <div className="app-shell">
       <Sidebar open={open} onClose={() => setOpen(false)} />
       <div className="lg:pl-64">
+        {demo && (
+          <div className="flex items-center justify-between gap-3 bg-indigo-950 px-4 py-3 text-xs text-white lg:px-8">
+            <span><strong>Tamil Nadu demo</strong> - Fictional interviews and scores. Refresh to reset.</span>
+            <a className="shrink-0 font-semibold underline" href="/">Exit demo</a>
+          </div>
+        )}
         <header className="app-header sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-4 lg:px-8">
           <button
             className="btn-ghost -ml-2 lg:hidden"
@@ -68,7 +75,7 @@ export function AppLayout() {
           >
             <Menu size={20} />
           </button>
-          <span className="text-sm font-semibold text-slate-700 lg:hidden">InterviewVault</span>
+          <span className="text-sm font-semibold text-slate-700 lg:hidden">HirePilot</span>
           <span className="hidden text-sm font-medium text-slate-500 lg:block">
             {new Intl.DateTimeFormat('en-IN', { dateStyle: 'full' }).format(new Date())}
           </span>

@@ -54,7 +54,7 @@ export function InterviewsPage() {
           description={
             q || status
               ? 'Try adjusting your filters.'
-              : 'Log your first interview to start building your vault.'
+              : 'Log your first interview to start tracking your progress.'
           }
           action={
             !q && !status ? (

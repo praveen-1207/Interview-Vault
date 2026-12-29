@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { api, getErrorMessage } from '@/lib/api'
+import { api, demo, getErrorMessage } from '@/lib/api'
 import { useAuth } from '@/features/auth/AuthContext'
 
 type Question = { question: string; generated?: boolean; topic: string; source_id?: string }
@@ -63,7 +63,9 @@ function ScanReport({ scan }: { scan: Scan }) {
     <>
       <Meter label="Estimated ATS compatibility" score={scan.ats} />
       <Meter label="Role match" score={scan.role_match} />
-      <p>Based on inferred interview topics. This estimate cannot guarantee an employer’s ATS result.</p>
+      <p>
+        Based on inferred interview topics. This estimate cannot guarantee an employer’s ATS result.
+      </p>
       {(['required', 'preferred'] as const).map((key) => {
         const group = scan[key] as { matched: string[]; missing: string[]; partial: string[] }
         const count = group.matched.length + group.missing.length + group.partial.length
@@ -72,7 +74,9 @@ function ScanReport({ scan }: { scan: Scan }) {
             {count > 0 && (
               <Meter
                 label={key === 'required' ? 'Core skills' : 'Preferred skills'}
-                score={Math.round((100 * (group.matched.length + group.partial.length / 2)) / count)}
+                score={Math.round(
+                  (100 * (group.matched.length + group.partial.length / 2)) / count,
+                )}
               />
             )}
             <Details value={group} />
@@ -83,8 +87,8 @@ function ScanReport({ scan }: { scan: Scan }) {
       <details>
         <summary>Scoring, criteria and evidence</summary>
         <p>
-          Full credit for a match, half for partial, zero for missing. Role match excludes structure.
-          Applicable weights are normalized.
+          Full credit for a match, half for partial, zero for missing. Role match excludes
+          structure. Applicable weights are normalized.
         </p>
         <Details
           value={{
@@ -150,6 +154,7 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
   }
   return (
     <div className="space-y-5 text-sm text-zinc-800">
+      {demo && <strong className="text-indigo-700">Practice demo - Simulated results</strong>}
       <h1 className="text-xl font-semibold">{chat ? 'AI Interview' : 'Resume Analyzer'}</h1>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <section className={panel + ' break-words'}>
@@ -213,7 +218,11 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
                         >
                           Send answer
                         </button>
-                        <button className="btn-secondary" disabled={busy} onClick={() => turn('skip')}>
+                        <button
+                          className="btn-secondary"
+                          disabled={busy}
+                          onClick={() => turn('skip')}
+                        >
                           Skip
                         </button>
                         <button className="btn-ghost" disabled={busy} onClick={() => turn('end')}>
@@ -258,15 +267,26 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
             </>
           ) : (
             <form onSubmit={start} className="space-y-4">
-              <p>
-                {chat
-                  ? 'Practice saved or starter questions with personalized follow-ups. Sessions save automatically.'
-                  : 'Upload a text PDF up to 3 MB and 8 pages. Only the structured report is saved.'}
-              </p>
-              <p className="text-xs text-zinc-500">
-                Question context and {chat ? 'answers' : 'extracted resume content'} are sent to Groq.
-                Remove sensitive information first.
-              </p>
+              {demo ? (
+                <p className="rounded-xl bg-indigo-50 p-4 text-indigo-900">
+                  {chat
+                    ? 'Try up to three practice questions. Feedback is illustrative.'
+                    : 'Select a role to see a fictional resume report. No PDF needed.'}{' '}
+                  Choose a saved example in History to explore a completed report.
+                </p>
+              ) : (
+                <>
+                  <p>
+                    {chat
+                      ? 'Practice saved or starter questions with personalized follow-ups. Sessions save automatically.'
+                      : 'Upload a text PDF up to 3 MB and 8 pages. Only the structured report is saved.'}
+                  </p>
+                  <p className="text-xs text-zinc-500">
+                    Question context and {chat ? 'answers' : 'extracted resume content'} are sent to
+                    Groq. Remove sensitive information first.
+                  </p>
+                </>
+              )}
               <label className="block">
                 Target role
                 <select required className="input w-full" name="role" defaultValue="">
@@ -282,22 +302,26 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
               {roles.error && <p role="alert">{getErrorMessage(roles.error)}</p>}
               {chat ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label>
-                    Experience
-                    <select className="input w-full" name="experience">
-                      <option>junior</option>
-                      <option>mid</option>
-                      <option>senior</option>
-                    </select>
-                  </label>
-                  <label>
-                    Difficulty
-                    <select className="input w-full" name="difficulty">
-                      <option>easy</option>
-                      <option>medium</option>
-                      <option>hard</option>
-                    </select>
-                  </label>
+                  {!demo && (
+                    <label>
+                      Experience
+                      <select className="input w-full" name="experience">
+                        <option>junior</option>
+                        <option>mid</option>
+                        <option>senior</option>
+                      </select>
+                    </label>
+                  )}
+                  {!demo && (
+                    <label>
+                      Difficulty
+                      <select className="input w-full" name="difficulty">
+                        <option>easy</option>
+                        <option>medium</option>
+                        <option>hard</option>
+                      </select>
+                    </label>
+                  )}
                   <label>
                     Question limit (includes follow-ups)
                     <input
@@ -306,29 +330,33 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
                       name="limit"
                       required
                       min={1}
-                      max={15}
-                      defaultValue={5}
+                      max={demo ? 3 : 15}
+                      defaultValue={demo ? 3 : 5}
                     />
                   </label>
-                  <label>
-                    Topic (optional)
-                    <input className="input w-full" name="topic" maxLength={60} />
-                  </label>
+                  {!demo && (
+                    <label>
+                      Topic (optional)
+                      <input className="input w-full" name="topic" maxLength={60} />
+                    </label>
+                  )}
                 </div>
               ) : (
-                <label className="block">
-                  Resume
-                  <input
-                    className="input resume-upload w-full"
-                    required
-                    type="file"
-                    accept=".pdf,application/pdf"
-                    name="file"
-                  />
-                </label>
+                !demo && (
+                  <label className="block">
+                    Resume
+                    <input
+                      className="input resume-upload w-full"
+                      required
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      name="file"
+                    />
+                  </label>
+                )
               )}
               <button className="btn-primary" disabled={busy || !roles.data?.length}>
-                {chat ? 'Start interview' : 'Analyze resume'}
+                {chat ? 'Start interview' : demo ? 'View sample report' : 'Analyze resume'}
               </button>
             </form>
           )}

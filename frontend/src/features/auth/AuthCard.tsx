@@ -15,10 +15,8 @@ export function AuthCard({
     <div className="auth-shell flex min-h-screen flex-col items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center justify-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-indigo-600 text-sm font-bold text-white">
-            IV
-          </span>
-          <span className="text-lg font-semibold text-slate-800">InterviewVault</span>
+          <img src="/hirepilot.svg" width="38" height="38" alt="" />
+          <span className="text-lg font-semibold text-slate-800">HirePilot</span>
         </div>
         <div className="auth-card p-6 sm:p-8">
           <h1 className="text-xl font-semibold text-zinc-900">{title}</h1>

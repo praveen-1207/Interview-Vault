@@ -23,15 +23,14 @@ export function LandingPage() {
     <div className="landing-page">
       <header className="landing-nav sticky top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <Link to="/" className="flex items-center gap-3" aria-label="InterviewVault home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white shadow-lg shadow-indigo-500/20">
-              IV
-            </span>
-            <span className="text-base font-semibold tracking-tight text-slate-800">
-              InterviewVault
+          <Link to="/" className="flex items-center gap-3" aria-label="HirePilot home">
+            <img src="/hirepilot.svg" width="38" height="38" alt="" />
+            <span className="hidden text-base font-semibold tracking-tight text-slate-800 min-[420px]:inline">
+              HirePilot
             </span>
           </Link>
           <div className="flex items-center gap-3">
+            <a href="/demo" className="btn-ghost">Try demo</a>
             <Link to="/login" className="btn-ghost hidden sm:inline-flex">
               Sign in
             </Link>
@@ -61,7 +60,7 @@ export function LandingPage() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link to="/register" className="btn-primary px-5 py-3">
-                Create your private vault
+                Create your HirePilot account
                 <span aria-hidden>→</span>
               </Link>
               <Link to="/login" className="btn-secondary px-5 py-3">
@@ -147,7 +146,7 @@ export function LandingPage() {
       </main>
 
       <footer className="border-t border-white/55 bg-white/20 px-5 py-7 text-center text-xs leading-5 text-slate-500 backdrop-blur-lg">
-        InterviewVault · Your private answers stay private. AI only evaluates the question and
+        HirePilot · Your private answers stay private. AI only evaluates the question and
         answer you choose to submit.
       </footer>
     </div>

@@ -1,8 +1,8 @@
-# InterviewVault
+# HirePilot
 
 **Learn from every interview. Never repeat a mistake.**
 
-InterviewVault is a full-stack, AI-powered personal interview experience manager.
+HirePilot is a full-stack, AI-powered personal interview experience manager.
 Log the interviews you actually had — company, role, rounds, questions, and your
 real answers — and get structured Gemini feedback (correct answer, a better
 response, the explanation, and the concepts you missed) for every question.
@@ -23,6 +23,21 @@ response, the explanation, and the concepts you missed) for every question.
 - **Private answers** — candidate answers, AI feedback, notes, identity, and account data are excluded from community APIs
 - **Dashboard analytics** — total/selected/waiting/rejected counts, success rate, monthly activity chart, company distribution, recent activity
 - **Profile** — update display name, change password
+
+## Explore the Tamil Nadu demo
+
+Run `npm run dev` and open [HirePilot demo](http://localhost:5173/demo).
+The demo uses local examples and works without signing in, starting the API or providing AI keys.
+Refresh to reset your changes. Exit demo returns to the normal site.
+
+1. Open **My Interviews** and view Zoho for notes, two rounds, sample answers and feedback.
+2. Choose **Log interview** to try adding a company and questions.
+3. Search **Question Library** by role or company. Open **Saved** to practise a shared question.
+4. Try the floating interviewer or choose **Resume Analyzer** for simulated reports without uploading files.
+5. Open **Admin review** to try moderating a fictional submission.
+
+Employer names provide context only. The interviews, people, outcomes and scores are fictional.
+The separate operations console has its own independent sample data.
 
 ## Separate admin console
 

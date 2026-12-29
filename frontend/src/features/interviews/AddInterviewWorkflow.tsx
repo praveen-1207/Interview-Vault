@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from '@/components/ui/Toast'
 import { useAnalyticsSummary } from '@/features/dashboard/hooks'
 import { useCompanies } from '@/features/interviews/hooks'
-import { getErrorMessage, api } from '@/lib/api'
+import { getErrorMessage, api, demo } from '@/lib/api'
 import type { InterviewDetail } from '@/types'
 import { InterviewDetailsModal } from './InterviewDetailsModal'
 import { InterviewQuestionsModal } from './InterviewQuestionsModal'
@@ -172,7 +172,7 @@ export function AddInterviewWorkflow() {
         })),
       })
       setDirty(false)
-      toast('Interview experience saved. Its questions are now in the Community Library.')
+      toast(demo ? 'Saved in the demo until you refresh.' : 'Interview experience saved. Its questions are now in the Community Library.')
       navigate(`/interviews/${data.id}`)
     } catch (error) {
       setSaveError(getErrorMessage(error))

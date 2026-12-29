@@ -1,4 +1,4 @@
-# InterviewVault frontend
+# HirePilot frontend
 
 The React + TypeScript single-page application, built with Vite.
 

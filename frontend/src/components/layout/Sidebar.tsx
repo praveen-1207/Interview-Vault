@@ -2,7 +2,7 @@ import { LayoutDashboard, FileSearch, Users, Bookmark, BriefcaseBusiness, Librar
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/lib/utils'
-import { devGuest } from '@/lib/api'
+import { demo, devGuest } from '@/lib/api'
 
 const baseNav = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,10 +32,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         )}
       >
         <div className="flex items-center gap-2 px-5 py-5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-600 text-sm font-bold text-white">
-            IV
-          </span>
-          <span className="sidebar-brand text-base font-semibold">InterviewVault</span>
+          <img src="/hirepilot.svg" width="38" height="38" alt="" />
+          <span className="sidebar-brand text-base font-semibold">HirePilot</span>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-5">
@@ -76,7 +74,8 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               <p className="sidebar-user-email truncate text-xs">{devGuest ? 'Local development' : user?.email}</p>
             </div>
           </div>
-          {!devGuest && <button onClick={logout} className="btn-ghost mt-3 w-full justify-center">
+          {!demo && <a href="/demo" className="btn-secondary mt-3 w-full">Explore sample data</a>}
+          {!demo && !devGuest && <button onClick={logout} className="btn-ghost mt-3 w-full justify-center">
             Sign out
           </button>}
         </div>

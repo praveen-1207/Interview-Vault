@@ -1,1 +1,1 @@
-"""InterviewVault backend application package."""
+"""HirePilot backend application package."""

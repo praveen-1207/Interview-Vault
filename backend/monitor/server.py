@@ -6,14 +6,13 @@ from datetime import date, timedelta
 from pathlib import Path
 from random import Random
 
+from app.ai.roles import ROLES
+from app.config import settings
+from app.database import engine
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-
-from app.ai.roles import ROLES
-from app.config import settings
-from app.database import engine
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -63,55 +62,55 @@ ORDER BY u.created_at DESC,u.id
 
 def sample(cap):
     first = [
-        "Aditi",
-        "Aarav",
-        "Kavya",
-        "Pranav",
-        "Isha",
-        "Rohan",
-        "Meera",
-        "Arjun",
-        "Divya",
-        "Varun",
-        "Nandini",
+        "Kavin",
+        "Nila",
+        "Yazhini",
+        "Aravind",
+        "Gayathri",
+        "Senthil",
+        "Deepika",
+        "Vignesh",
+        "Tharun",
+        "Abirami",
+        "Revathi",
+        "Sakthi",
+        "Harini",
         "Karthik",
-        "Zoya",
-        "Vivek",
-        "Ananya",
+        "Priya",
     ]
     last = [
-        "Nair",
-        "Kulkarni",
-        "Singh",
-        "Patel",
-        "Reddy",
-        "Banerjee",
-        "Iyer",
-        "Khan",
-        "Menon",
-        "Joshi",
+        "Selvam",
+        "Murugan",
+        "Kumar",
+        "Ramanathan",
+        "Rajan",
+        "Subramanian",
+        "Ganesan",
+        "Saravanan",
+        "Sundaram",
+        "Balaji",
     ]
     companies = [
-        "Infosys",
+        "Zoho",
+        "Freshworks",
+        "Kovai.co",
+        "Ramco Systems",
+        "TVS Motor Company",
+        "Ashok Leyland",
+        "Sundaram Finance",
+        "CAMS",
+        "Matrimony.com",
+        "Chargebee",
+        "Karur Vysya Bank",
+        "Sakthi Auto Component",
+        "ELGi Equipments",
+        "Kaar Technologies",
+        "Tamilnad Mercantile Bank",
+        "Intellect Design Arena",
         "Tata Consultancy Services",
+        "Infosys",
         "Wipro",
         "HCLTech",
-        "Zoho",
-        "Razorpay",
-        "Freshworks",
-        "Swiggy",
-        "Zomato",
-        "PhonePe",
-        "Larsen & Toubro",
-        "Zerodha",
-        "Meesho",
-        "CRED",
-        "Nykaa",
-        "Tech Mahindra",
-        "Bharat Electronics",
-        "Persistent Systems",
-        "Ola Electric",
-        "HDFC Bank",
     ]
     rng = Random(81)
     result = []

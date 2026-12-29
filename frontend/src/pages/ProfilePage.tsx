@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState } from 'react'
 import { useAuth } from '@/features/auth/AuthContext'
-import { api, getErrorMessage } from '@/lib/api'
+import { api, demo, getErrorMessage } from '@/lib/api'
 import { toast } from '@/components/ui/Toast'
 
 const profileSchema = z.object({
@@ -101,7 +101,7 @@ export function ProfilePage() {
         </div>
       </form>
 
-      <form onSubmit={passwordForm.handleSubmit(updatePassword)} className="card space-y-4 p-6">
+      {!demo && <form onSubmit={passwordForm.handleSubmit(updatePassword)} className="card space-y-4 p-6">
         <h2 className="text-sm font-semibold text-zinc-900">Change password</h2>
         <div>
           <label htmlFor="current-password" className="mb-1 block text-sm font-medium text-zinc-700">
@@ -135,7 +135,7 @@ export function ProfilePage() {
             {savingPassword ? 'Saving…' : 'Change password'}
           </button>
         </div>
-      </form>
+      </form>}
     </div>
   )
 }

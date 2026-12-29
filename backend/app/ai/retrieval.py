@@ -51,7 +51,7 @@ class Bank(VectorStore):
 
     @classmethod
     def from_texts(cls, *args, **kwargs):
-        raise NotImplementedError("Source rows are managed by Interview Vault")
+        raise NotImplementedError("Source rows are managed by HirePilot")
 
     def refresh(self) -> None:
         rows = self.db.execute(
