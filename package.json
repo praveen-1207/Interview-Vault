@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "admin": "cd backend && python -m monitor",
     "build": "npm --prefix frontend run build",
     "dev": "npm --prefix frontend run dev",
     "db:setup": "cd backend && python -m app.ai.setup",

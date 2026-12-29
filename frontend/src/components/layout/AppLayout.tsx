@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Menu, Plus } from 'lucide-react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 
 const Coaching = lazy(() => import('@/pages/Coaching'))
@@ -14,7 +15,7 @@ function InterviewLauncher() {
         aria-label="Open AI interview"
         aria-haspopup="dialog"
         title="Practice an AI interview"
-        className="fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 print:hidden"
+        className="interview-launcher fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 print:hidden"
         onClick={() => {
           setLoaded(true)
           dialog.current?.showModal()
@@ -65,11 +66,17 @@ export function AppLayout() {
             onClick={() => setOpen(true)}
             aria-label="Open menu"
           >
-            ☰
+            <Menu size={20} />
           </button>
-          <span className="text-sm font-medium text-zinc-400">InterviewVault</span>
+          <span className="text-sm font-semibold text-slate-700 lg:hidden">InterviewVault</span>
+          <span className="hidden text-sm font-medium text-slate-500 lg:block">
+            {new Intl.DateTimeFormat('en-IN', { dateStyle: 'full' }).format(new Date())}
+          </span>
+          <Link className="btn-primary ml-auto" to="/interviews/new">
+            <Plus size={16} aria-hidden /> Log interview
+          </Link>
         </header>
-        <main className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
+        <main className="mx-auto max-w-6xl px-4 pt-7 pb-24 lg:px-8">
           <Outlet />
         </main>
         {pathname !== '/ai-interview' && <InterviewLauncher />}

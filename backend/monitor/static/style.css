@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f3f6fa;
+  color: #15263f;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+header {
+  background: #112440;
+  color: white;
+}
+nav,
+main {
+  width: min(1180px, 92%);
+  margin: auto;
+}
+nav,
+.row,
+#roles div,
+#limits div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  min-height: 72px;
+  justify-content: flex-start;
+}
+nav strong {
+  font-size: 17px;
+}
+nav span {
+  border-left: 1px solid #486078;
+  padding-left: 14px;
+  color: #b9cbe1;
+}
+b {
+  display: inline-block;
+  background: #66ebce;
+  color: #122542;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-right: 7px;
+}
+#exit {
+  margin-left: auto;
+  background: transparent;
+  color: white;
+  border-color: #52667f;
+}
+main {
+  padding: 40px 0;
+}
+article,
+#login,
+dialog {
+  background: white;
+  border: 1px solid #dfe6ee;
+  box-shadow: 0 5px 16px #0c264509;
+  border-radius: 18px;
+  padding: 23px;
+  min-width: 0;
+  color: inherit;
+}
+#login {
+  max-width: 445px;
+  margin: 8vh auto 0;
+  padding: clamp(20px, 4vw, 40px);
+}
+#login input,
+#login button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+}
+#login label {
+  display: block;
+  margin-top: 26px;
+  font-weight: 600;
+}
+small {
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  color: #087569;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+p,
+#count,
+td span,
+dt {
+  color: #5c7087;
+  font-size: 13px;
+}
+p {
+  margin-top: 10px;
+}
+button,
+input,
+select {
+  border-radius: 9px;
+  border: 1px solid #d4deea;
+  padding: 9px 13px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+button:hover {
+  background: #e8f6f3;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.primary {
+  background: #096758;
+  color: white;
+}
+.primary:hover {
+  background: #064e43;
+}
+#metrics,
+.charts {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 22px 0;
+}
+#metrics article {
+  color: #52667f;
+  font-weight: 550;
+}
+#metrics strong {
+  display: block;
+  color: #132b48;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+#metrics article:first-child {
+  background: #133353;
+  color: #b8cede;
+}
+#metrics article:first-child strong {
+  color: #68efd5;
+}
+.charts {
+  grid-template-columns: 1fr 1fr;
+}
+#limits div {
+  padding: 13px 0;
+  border-bottom: 1px solid #eef2f7;
+}
+#roles div {
+  margin-top: 11px;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  display: block;
+  margin-top: 5px;
+  accent-color: #098676;
+}
+.scroll {
+  overflow: auto;
+  margin: 20px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  font-size: 13px;
+}
+th,
+td {
+  padding: 13px 14px;
+  border-bottom: 1px solid #ecf0f6;
+}
+th {
+  background: #f4f7fb;
+  color: #52667f;
+  font-size: 12px;
+}
+td span {
+  display: block;
+  font-size: 12px;
+}
+td button {
+  color: #08695e;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+tr:hover {
+  background: #f3faf9;
+}
+.warn,
+#error {
+  color: #b34718;
+  font-weight: 650;
+}
+#error {
+  text-align: center;
+}
+dialog {
+  width: min(470px, 93vw);
+}
+dialog button {
+  float: right;
+}
+dialog::backdrop {
+  background: #10253c80;
+  backdrop-filter: blur(5px);
+}
+dl {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 12px;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 880px) {
+  #metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts {
+    grid-template-columns: 1fr;
+  }
+  article {
+    padding: 14px;
+  }
+  nav span {
+    display: none;
+  }
+  #metrics article:first-child {
+    grid-column: span 2;
+  }
+  main {
+    padding-top: 22px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open],
+  #login,
+  #overview {
+    animation: enter 0.25s ease-out;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+}

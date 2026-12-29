@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>InterviewVault · Operations</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <strong><b>IV</b> InterviewVault</strong><span>Operations</span
+        ><button id="exit" hidden>Sign out</button>
+      </nav>
+    </header>
+    <main>
+      <form id="login">
+        <small>ADMIN ACCESS</small>
+        <h1>Operations console</h1>
+        <p>Monitor accounts, interview activity and AI limits.</p>
+        <label
+          >Monitor key<input
+            id="secret"
+            type="password"
+            autocomplete="off"
+            required
+            placeholder="Enter your private key"
+        /></label>
+        <button class="primary">View live data →</button>
+        <button type="button" id="demo">Explore sample data</button>
+        <p>
+          For local access, use the key printed by <code>npm run admin</code>.
+        </p>
+      </form>
+      <p role="alert" id="error"></p>
+      <section hidden id="overview">
+        <div class="row">
+          <div>
+            <small id="mode"></small>
+            <h1>Platform overview</h1>
+          </div>
+          <button id="refresh">Refresh ↻</button>
+        </div>
+        <p id="stamp"></p>
+        <div id="metrics"></div>
+        <div class="charts">
+          <article>
+            <h2>AI usage limits</h2>
+            <div id="limits"></div>
+            <p>
+              Peak usage counts saved evaluations on a single interview.
+              Sessions and scans count saved records. Provider billing is
+              excluded.
+            </p>
+          </article>
+          <article>
+            <h2>Most common roles</h2>
+            <div id="roles"></div>
+          </article>
+        </div>
+        <article>
+          <div class="row">
+            <h2>Accounts</h2>
+            <div class="row">
+              <input
+                type="search"
+                id="search"
+                aria-label="Search accounts"
+                placeholder="Name, email, role or company"
+              />
+              <select id="filter" aria-label="Account filter">
+                <option value="all">All accounts</option>
+                <option value="admin">Admins</option>
+                <option value="cap">Limit reached</option>
+                <option value="pending">Pending review</option>
+              </select>
+            </div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Latest role / company</th>
+                  <th>Interviews</th>
+                  <th>Peak usage</th>
+                  <th>Scans</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="row">
+            <span id="count" aria-live="polite"></span>
+            <div>
+              <button id="prev">Previous</button>
+              <button id="next">Next</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+    <dialog id="detail">
+      <form method="dialog"><button aria-label="Close details">×</button></form>
+      <h2 id="person"></h2>
+      <dl id="facts"></dl>
+    </dialog>
+  </body>
+</html>

@@ -24,7 +24,7 @@ type Scan = {
 }
 type Entry = { id: string; role: string; data: Session | Scan }
 type Summary = { id: string; role: string; created_at: string; status?: string }
-const panel = 'space-y-4 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm'
+const panel = 'card space-y-4 p-5'
 
 function Details({ value }: { value: unknown }) {
   if (Array.isArray(value))
@@ -319,7 +319,7 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
                 <label className="block">
                   Resume
                   <input
-                    className="input w-full"
+                    className="input resume-upload w-full"
                     required
                     type="file"
                     accept=".pdf,application/pdf"

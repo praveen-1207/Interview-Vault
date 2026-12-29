@@ -24,6 +24,37 @@ response, the explanation, and the concepts you missed) for every question.
 - **Dashboard analytics** — total/selected/waiting/rejected counts, success rate, monthly activity chart, company distribution, recent activity
 - **Profile** — update display name, change password
 
+## Separate admin console
+
+With the backend environment activated, run `npm run admin` from the repository root.
+On Windows you can also run `cd backend` and then `.\.venv\Scripts\python.exe -m monitor`.
+Open [the local console](http://127.0.0.1:8022) and paste the temporary key printed
+in that terminal. Restarting generates a new key. Alternatively supply a random
+`VAULT_MONITOR_KEY` of at least 32 characters in the monitor process environment.
+Keep it private. The browser holds the key in memory until reload or sign-out.
+
+The monitor runs on loopback as a separate FastAPI process with its own static
+files. It shares PostgreSQL with the main application and opens read-only report
+transactions. It requires the coaching schema for live reports. The main site's
+moderation queue remains available to existing reviewers. Candidate logins and
+moderator tokens do not grant access to the monitor.
+
+Choose **Explore sample data** for 150 fictional accounts across 30 roles.
+Indian company names are illustrative. Demo mode never queries or seeds the database.
+In live mode, use Refresh for a new snapshot. Click a name to see account details.
+The console loads all account summaries for client-side filtering and pagination.
+
+AI totals count stored evaluations, interview sessions and resume scans. They do
+not measure provider tokens, cost or unsuccessful requests. Peak usage is the
+largest number of evaluations by that account on one interview. Configure the
+following backend settings and restart both processes to change limits.
+
+| Setting | Default | Scope |
+| --- | ---: | --- |
+| MAX_AI_EVALUATIONS_PER_INTERVIEW | 5 | Successful evaluations per account per interview |
+| COACH_REQUESTS_PER_MINUTE | 10 | Interview starts and turns per account per API process |
+| RESUME_REQUESTS_PER_MINUTE | 3 | Scan requests per account per API process |
+
 ## Tech stack
 
 | Layer      | Technology                                                        |

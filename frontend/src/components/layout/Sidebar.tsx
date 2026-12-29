@@ -1,32 +1,33 @@
+import { LayoutDashboard, FileSearch, Users, Bookmark, BriefcaseBusiness, Library, UserRound, ShieldCheck } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/lib/utils'
 import { devGuest } from '@/lib/api'
 
 const baseNav = [
-  { to: '/dashboard', label: 'Dashboard', icon: '▦' },
-  { to: '/resume-analyzer', label: 'Resume Analyzer', icon: '▤' },
-  { to: '/community', label: 'Community', icon: '🌐' },
-  { to: '/saved', label: 'Saved', icon: '★' },
-  { to: '/interviews', label: 'My Interviews', icon: '☰' },
-  { to: '/questions', label: 'Question Library', icon: '✎' },
-  { to: '/profile', label: 'Profile', icon: '◉' },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/resume-analyzer', label: 'Resume Analyzer', icon: FileSearch },
+  { to: '/community', label: 'Community', icon: Users },
+  { to: '/saved', label: 'Saved', icon: Bookmark },
+  { to: '/interviews', label: 'My Interviews', icon: BriefcaseBusiness },
+  { to: '/questions', label: 'Question Library', icon: Library },
+  { to: '/profile', label: 'Profile', icon: UserRound },
 ]
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, logout } = useAuth()
   const nav = user?.is_admin
-    ? [...baseNav, { to: '/admin', label: 'Admin review', icon: '🛡' }]
+    ? [...baseNav, { to: '/admin', label: 'Admin review', icon: ShieldCheck }]
     : baseNav
 
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-30 bg-zinc-900/40 lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-40 bg-zinc-900/40 lg:hidden" onClick={onClose} />
       )}
       <aside
         className={cn(
-          'app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col transition-transform lg:translate-x-0',
+          'app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto transition-transform lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -37,7 +38,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           <span className="sidebar-brand text-base font-semibold">InterviewVault</span>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3">
+        <nav className="flex-1 space-y-1 px-3 py-5">
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -45,14 +46,14 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
               onClick={onClose}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition',
+                  'flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition',
                   isActive
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-white',
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700',
                 )
               }
             >
-              <span aria-hidden>{item.icon}</span>
+              <item.icon aria-hidden size={18} strokeWidth={1.8} />
               {item.label}
             </NavLink>
           ))}

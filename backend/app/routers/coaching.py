@@ -19,6 +19,7 @@ from app.ai.resume import MAX_BYTES, scanner
 from app.ai.retrieval import SOURCE, Bank
 from app.ai.roles import ROLES
 from app.authentication.deps import CurrentUser, DbSession
+from app.config import settings
 from app.utils.errors import APIError
 from app.utils.rate_limit import check_rate_limit
 
@@ -149,7 +150,7 @@ def roles(db: DbSession, user: CurrentUser) -> list[str]:
 
 @router.post("/sessions")
 def start(body: Setup, db: DbSession, user: CurrentUser) -> Record:
-    check_rate_limit("coach:" + str(user.id), limit=10)
+    check_rate_limit("coach:" + str(user.id), limit=settings.coach_requests_per_minute)
     require_key()
     id = uuid4()
     return run(
@@ -169,7 +170,7 @@ def start(body: Setup, db: DbSession, user: CurrentUser) -> Record:
 
 @router.post("/sessions/{id}/turn")
 def turn(id: UUID, body: Turn, db: DbSession, user: CurrentUser) -> Record:
-    check_rate_limit("coach:" + str(user.id), limit=10)
+    check_rate_limit("coach:" + str(user.id), limit=settings.coach_requests_per_minute)
     record = owned(db, user.id, "sessions", id, True)
     if record.data["status"] != "active" or body.revision != len(
         record.data["history"]
@@ -197,7 +198,7 @@ def analyze(
     db: DbSession,
     user: CurrentUser,
 ) -> Record:
-    check_rate_limit("resume:" + str(user.id), limit=3)
+    check_rate_limit("resume:" + str(user.id), limit=settings.resume_requests_per_minute)
     require_key()
     if file.content_type != "application/pdf" or not (
         file.filename or ""

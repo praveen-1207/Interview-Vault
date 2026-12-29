@@ -39,6 +39,8 @@ class Settings(BaseSettings):
 
     # AI quota and safety limits
     max_ai_evaluations_per_interview: int = 5
+    coach_requests_per_minute: int = 10
+    resume_requests_per_minute: int = 3
     max_ai_input_chars: int = 20000
     ai_request_timeout_seconds: float = 60.0
     rate_limit_requests_per_minute: int = 20
