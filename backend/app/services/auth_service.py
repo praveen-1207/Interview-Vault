@@ -14,7 +14,7 @@ from app.authentication.security import (
     new_refresh_token,
     verify_password,
 )
-from app.config import settings
+from app.config import PRODUCTION, settings
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.schemas.auth import (
@@ -45,13 +45,13 @@ def _issue_tokens(db: Session, user: User) -> AuthPayload:
 
 
 def _apply_admin_flag(user: User) -> None:
-    """Promote configured ADMIN_EMAILS accounts on register/login."""
-    if user.email.lower() in settings.admin_email_set:
+    """Email ownership isn't verified, so automatic promotion is local only."""
+    if not PRODUCTION and user.email.lower() in settings.admin_email_set:
         user.is_admin = True
 
 
 def register(db: Session, payload: RegisterIn) -> AuthPayload:
-    existing = db.scalar(select(User).where(User.email.ilike(payload.email)))
+    existing = db.scalar(select(User).where(func.lower(User.email) == payload.email.lower()))
     if existing is not None:
         raise APIError("EMAIL_TAKEN", "An account with this email already exists.", 409)
 
@@ -68,7 +68,7 @@ def register(db: Session, payload: RegisterIn) -> AuthPayload:
 
 
 def login(db: Session, payload: LoginIn) -> AuthPayload:
-    user = db.scalar(select(User).where(User.email.ilike(payload.email)))
+    user = db.scalar(select(User).where(func.lower(User.email) == payload.email.lower()))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise APIError("INVALID_CREDENTIALS", "Incorrect email or password.", 401)
     _apply_admin_flag(user)

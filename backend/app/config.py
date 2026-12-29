@@ -1,9 +1,11 @@
+import os
 from pathlib import Path
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND = Path(__file__).resolve().parents[1]
+PRODUCTION = os.getenv("APP_ENV") == "production" or os.getenv("VERCEL") == "1"
 
 
 class Settings(BaseSettings):
@@ -51,15 +53,25 @@ class Settings(BaseSettings):
     @property
     def cors_origins(self) -> list[str]:
         """Comma-separated ALLOWED_ORIGINS parsed into a list."""
-        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+        return [
+            origin.strip()
+            for origin in self.allowed_origins.split(",")
+            if origin.strip()
+        ]
 
     @property
     def admin_email_set(self) -> set[str]:
         """Lower-cased emails that should be promoted to admin."""
-        return {email.strip().lower() for email in self.admin_emails.split(",") if email.strip()}
+        return {
+            email.strip().lower()
+            for email in self.admin_emails.split(",")
+            if email.strip()
+        }
 
     model_config = SettingsConfigDict(
-        env_file=(BACKEND / ".env", BACKEND.parent / ".env", BACKEND.parent / ".env.local"),
+        env_file=None
+        if PRODUCTION
+        else (BACKEND / ".env", BACKEND.parent / ".env", BACKEND.parent / ".env.local"),
         extra="ignore",
         hide_input_in_errors=True,
     )

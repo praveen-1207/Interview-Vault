@@ -305,6 +305,14 @@ status → delete → logout → verify 401s on protected routes without a token
 
 ## Deployment
 
+### Single-service release
+
+Run `npm run release` at the repository root. The resulting `release/hirepilot.zip`
+contains the compiled frontend and Python API. Follow the [deployment guide](docs/deployment.md)
+for environment variables, database setup and readiness checks. The account monitor stays private.
+For separate services use the instructions below and set `APP_ENV=production` on the backend.
+Use HTTPS origins only in production. Automatic email-based moderator promotion is disabled there.
+
 See [AI coaching setup, migration and architecture](docs/03-coaching.md) for Groq interviews and resume analysis.
 
 ### Frontend (Vercel)

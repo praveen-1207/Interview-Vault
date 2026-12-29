@@ -18,6 +18,8 @@ function render(kind, roles) {
   const mocks = {
     '@/features/auth/AuthContext': { useAuth: () => ({ user: { id: 'test' } }) },
     '@/lib/api': {},
+    '@/lib/examples': { examples: ['Zoho', 'Kovai.co', 'Freshworks'].map(name => [name, 'Chennai', 'Analyst']) },
+    '@/lib/exampleReports': {},
     '@tanstack/react-query': {
       useQuery: ({ queryKey }) => ({ data: queryKey[0] === 'coachRoles' ? roles : [] }),
     },

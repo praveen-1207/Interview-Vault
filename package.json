@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "release": "python scripts/package_release.py",
     "admin": "cd backend && python -m monitor",
     "build": "npm --prefix frontend run build",
     "dev": "npm --prefix frontend run dev",

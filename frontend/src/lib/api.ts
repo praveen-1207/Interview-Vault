@@ -3,7 +3,7 @@ import type { User } from '@/types'
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
 
-export const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? '/api/v1' : 'http://localhost:8000/api/v1')).replace(/\/+$/, '')
+export const API_BASE_URL = (configuredApiUrl || '/api/v1').replace(/\/+$/, '')
 const loopback = ['localhost', '127.0.0.1', '[::1]']
 export const demo = /^\/demo(?:\/|$)/.test(window.location.pathname)
 export const devGuest = !demo && import.meta.env.DEV && import.meta.env.VITE_DEV_GUEST === 'true'
