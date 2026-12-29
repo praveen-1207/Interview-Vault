@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, clearSession, setSession } from '@/lib/api'
+import { api, clearSession, devGuest, getErrorMessage, openDevVault, setSession } from '@/lib/api'
 import type { AuthPayload } from '@/lib/api'
 import type { User } from '@/types'
 
@@ -18,16 +18,17 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let active = true
-    api
-      .get<User>('/auth/me')
-      .then(({ data }) => {
-        if (active) setUser(data)
+    const load = devGuest ? openDevVault() : api.get<User>('/auth/me').then(({ data }) => data)
+    load
+      .then((current) => {
+        if (active) setUser(current)
       })
-      .catch(() => {
-        clearSession()
+      .catch((cause) => {
+        if (active && devGuest) setError(getErrorMessage(cause))
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -69,6 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, isLoading],
   )
 
+  if (error) return (
+    <main className="mx-auto max-w-md space-y-4 p-8">
+      <p role="alert">Could not open your development vault. {error}</p>
+      <button className="btn-primary" onClick={() => window.location.reload()}>Retry</button>
+    </main>
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

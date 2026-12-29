@@ -98,7 +98,7 @@ refresh_tokens (id PK, user_id FK, token_hash UNIQUE, expires_at, created_at)
 
 The frontend and backend run as two separate development processes. Start the
 backend first, then start Vite in a second terminal. Vite proxies `/api` requests
-to `http://localhost:8000`; the backend serves the API under `/api/v1`.
+to `http://127.0.0.1:8011`; the backend serves the API under `/api/v1`.
 
 ### 1. Create a PostgreSQL database
 
@@ -130,16 +130,16 @@ it. Then start the API from the `backend` directory:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.ai.setup
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8011 --reload
 ```
 
-The API is at `http://localhost:8000`, the interactive docs are at
-`http://localhost:8000/docs`, and its health check is at
-`http://localhost:8000/api/v1/health`.
+The API is at `http://127.0.0.1:8011`, the interactive docs are at
+`http://127.0.0.1:8011/docs`, and its health check is at
+`http://127.0.0.1:8011/api/v1/health`.
 
 On macOS/Linux, use `python3.12 -m venv .venv`, `cp .env.example .env`, and
 `.venv/bin/python -m pip install -r requirements.txt`; start the API with
-`.venv/bin/python -m uvicorn app.main:app --reload`.
+`.venv/bin/python -m uvicorn app.main:app --port 8011 --reload`.
 
 Backend `.env` keys:
 
@@ -228,7 +228,7 @@ Errors are consistent:
 { "detail": { "code": "EMAIL_TAKEN", "message": "An account with this email already exists." } }
 ```
 
-Interactive docs: `http://localhost:8000/docs` (Swagger).
+Interactive docs: `http://127.0.0.1:8011/docs` (Swagger).
 
 ## Testing
 

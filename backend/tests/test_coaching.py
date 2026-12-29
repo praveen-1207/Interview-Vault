@@ -15,11 +15,11 @@ from sqlalchemy import text
 from app.ai.interviewer import Rubric, interview
 from app.ai.provider import require_key
 from app.ai.resume import extract, scanner
-from app.ai.retrieval import Bank, Local
+from app.ai.retrieval import Bank, Local, retrieve
 from app.config import settings
 from app.database import SessionLocal
 from app.main import app
-from app.routers.coaching import owned, run
+from app.routers.coaching import owned, roles, run
 from app.services.ai_evaluation_service import _limit
 from app.utils.errors import APIError
 from app.utils.rate_limit import check_rate_limit
@@ -47,6 +47,21 @@ ANSWER = Command(resume={"action": "answer", "answer": "Combines rows"})
 
 
 class Coaching(unittest.TestCase):
+    def test_starter_roles_for_empty_bank(self):
+        db = MagicMock()
+        user = MagicMock(id=uuid4())
+        db.scalars.return_value = []
+        db.scalar.return_value = False
+        defaults = roles(db, user)
+        self.assertEqual(len(defaults), 30)
+        for role in defaults:
+            for level in ("", "easy", "medium", "hard"):
+                docs = retrieve(Bank(db, str(user.id), role, level), role)
+                self.assertEqual(len({d["question"] for d in docs}), 15)
+                self.assertEqual(len({d["topic"] for d in docs[:10]}), 3)
+        db.scalars.return_value = [defaults[0], "Custom role"]
+        self.assertEqual(set(roles(db, user)), {*defaults, "Custom role"})
+
     @unittest.skipUnless(
         os.getenv("COACH_TEST_DB") == "1", "requires isolated migrated test database"
     )

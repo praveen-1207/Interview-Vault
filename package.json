@@ -4,7 +4,7 @@
     "build": "npm --prefix frontend run build",
     "dev": "npm --prefix frontend run dev",
     "db:setup": "cd backend && python -m app.ai.setup",
-    "api": "cd backend && python -m uvicorn app.main:app"
+    "api": "cd backend && python -m uvicorn app.main:app --port 8011"
   },
   "dependencies": {
     "@neon/config": "^1.20.0",

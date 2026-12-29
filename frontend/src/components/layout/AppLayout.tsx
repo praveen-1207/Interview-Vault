@@ -1,8 +1,58 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { lazy, Suspense, useRef, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 
+const Coaching = lazy(() => import('@/pages/Coaching'))
+
+function InterviewLauncher() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Open AI interview"
+        aria-haspopup="dialog"
+        title="Practice an AI interview"
+        className="fixed bottom-5 right-5 z-30 grid h-12 w-12 place-items-center rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 print:hidden"
+        onClick={() => {
+          setLoaded(true)
+          dialog.current?.showModal()
+        }}
+      >
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 6V3m-2 0h4M5 6h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-1-2V8a2 2 0 0 1 2-2Z" />
+          <path d="M8 11v1m8-1v1m-6 3h4" />
+        </svg>
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="AI interview"
+        className="m-auto max-h-[90dvh] w-[94vw] max-w-4xl overflow-y-auto overscroll-contain rounded-2xl bg-zinc-50 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-md"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+      >
+        <div className="p-4 sm:p-6">
+          <button
+            type="button"
+            aria-label="Close AI interview"
+            className="float-right grid h-8 w-8 place-items-center rounded-full text-xl text-zinc-700 hover:bg-zinc-200"
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+          <Suspense fallback={<p>Loading interview…</p>}>
+            {loaded && <Coaching kind="sessions" />}
+          </Suspense>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
 export function AppLayout() {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
 
   return (
@@ -22,6 +72,7 @@ export function AppLayout() {
         <main className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
           <Outlet />
         </main>
+        {pathname !== '/ai-interview' && <InterviewLauncher />}
       </div>
     </div>
   )

@@ -45,7 +45,7 @@ flowchart TD
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | /roles | Accessible roles with questions |
+| GET | /roles | 30 built-in roles plus accessible roles with questions |
 | POST | /sessions | Start with role, difficulty, experience, optional topic and limit 1–15 |
 | POST | /sessions/{id}/turn | Answer, skip or end with revision equal to history length |
 | GET | /sessions or /resumes | Own history, 20 rows per page using offset |
@@ -69,10 +69,10 @@ Run neon deploy from the linked repository root. From backend, run the following
 ```powershell
 python -m app.ai.setup
 python -c "from app.ai.retrieval import Local; print(len(Local().embed_query('technical interview')))"
-uvicorn app.main:app --reload
+uvicorn app.main:app --port 8011 --reload
 ```
 
-Expect dimension 384. The first run downloads model weights. For production prewarm FASTEMBED_CACHE_PATH in a persistent writable volume. Frontend uses npm ci then npm run dev with VITE_API_URL ending in /api/v1. Add an interview with at least one question if the role list is empty. Deploy the frontend with npm run build and dist output. For the API prefer a persistent Python host with enough memory for ONNX, an upload limit at ingress and adequate request timeouts. Keep the existing Vercel configuration only after checking bundle size, cold start, writable cache and function time budget. Three sequential provider calls can exceed 60 seconds. No paid vector service is required. Groq usage depends on the account.
+Expect dimension 384. The first run downloads model weights. For production prewarm FASTEMBED_CACHE_PATH in a persistent writable volume. Frontend uses npm ci then npm run dev with VITE_API_URL ending in /api/v1. Both coaching tools use starter questions from app/ai/roles.py when a built-in role has no accessible questions. Add an interview with questions to include a custom role. Deploy the frontend with npm run build and dist output. For the API prefer a persistent Python host with enough memory for ONNX, an upload limit at ingress and adequate request timeouts. Keep the existing Vercel configuration only after checking bundle size, cold start, writable cache and function time budget. Three sequential provider calls can exceed 60 seconds. No paid vector service is required. Groq usage depends on the account.
 
 To roll back, restore the prior app release and leave the isolated schema intact. Back it up before any later removal. Do not drop the shared vector extension or existing tables.
 

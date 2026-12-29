@@ -7,6 +7,7 @@ from langchain_core.vectorstores import VectorStore
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.ai.roles import ROLES, starter_questions
 from app.utils.errors import APIError
 
 SOURCE = """
@@ -112,6 +113,11 @@ class Bank(VectorStore):
 
 
 def retrieve(bank: Bank, query: str) -> list[dict]:
+    role = bank.params["role"]
+    if role in ROLES and not bank.db.scalar(
+        text("SELECT EXISTS (SELECT 1 " + VISIBLE + ")"), bank.params
+    ):
+        return starter_questions(role, bank.params["topic"], bank.params["level"])
     docs = bank.as_retriever(search_kwargs={"k": 40}).invoke(query)
     unique = {}
     for doc in docs:

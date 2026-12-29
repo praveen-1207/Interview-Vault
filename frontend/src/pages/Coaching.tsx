@@ -260,7 +260,7 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
             <form onSubmit={start} className="space-y-4">
               <p>
                 {chat
-                  ? 'Practice real questions and receive personalized follow-ups. Sessions save automatically.'
+                  ? 'Practice saved or starter questions with personalized follow-ups. Sessions save automatically.'
                   : 'Upload a text PDF up to 3 MB and 8 pages. Only the structured report is saved.'}
               </p>
               <p className="text-xs text-zinc-500">
@@ -280,7 +280,6 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
               </label>
               {roles.isLoading && <p>Loading roles…</p>}
               {roles.error && <p role="alert">{getErrorMessage(roles.error)}</p>}
-              {roles.data?.length === 0 && <p>Add an interview with questions to unlock a role.</p>}
               {chat ? (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label>

@@ -17,6 +17,7 @@ from app.ai.interviewer import interview
 from app.ai.provider import require_key
 from app.ai.resume import MAX_BYTES, scanner
 from app.ai.retrieval import SOURCE, Bank
+from app.ai.roles import ROLES
 from app.authentication.deps import CurrentUser, DbSession
 from app.utils.errors import APIError
 from app.utils.rate_limit import check_rate_limit
@@ -136,12 +137,14 @@ def run(db: Session, uid: str, id: UUID, payload: dict | Command) -> Record:
 
 @router.get("/roles")
 def roles(db: DbSession, user: CurrentUser) -> list[str]:
-    return list(
+    available = set(ROLES)
+    available.update(
         db.scalars(
             text("SELECT DISTINCT i.role " + SOURCE + " ORDER BY i.role"),
             {"uid": UUID(str(user.id))},
         )
     )
+    return sorted(available, key=str.casefold)
 
 
 @router.post("/sessions")

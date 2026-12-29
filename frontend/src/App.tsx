@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from '@/features/auth/AuthContext'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { AdminRoute } from '@/features/auth/AdminRoute'
 import { Spinner } from '@/components/ui/Card'
+import { devGuest } from '@/lib/api'
 
 const LandingPage = lazy(() => import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })))
 const Coaching = lazy(() => import('@/pages/Coaching'))
@@ -49,9 +50,9 @@ export function App() {
     <AuthProvider>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/" element={devGuest ? <Navigate to="/dashboard" replace /> : <LandingPage />} />
+          <Route path="/login" element={devGuest ? <Navigate to="/dashboard" replace /> : <LoginPage />} />
+          <Route path="/register" element={devGuest ? <Navigate to="/dashboard" replace /> : <RegisterPage />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>

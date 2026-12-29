@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '@/features/auth/AuthContext'
 import { cn } from '@/lib/utils'
+import { devGuest } from '@/lib/api'
 
 const baseNav = [
   { to: '/dashboard', label: 'Dashboard', icon: '▦' },
-  { to: '/ai-interview', label: 'AI Interview', icon: '◎' },
   { to: '/resume-analyzer', label: 'Resume Analyzer', icon: '▤' },
   { to: '/community', label: 'Community', icon: '🌐' },
   { to: '/saved', label: 'Saved', icon: '★' },
@@ -72,12 +72,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
                   </span>
                 )}
               </p>
-              <p className="sidebar-user-email truncate text-xs">{user?.email}</p>
+              <p className="sidebar-user-email truncate text-xs">{devGuest ? 'Local development' : user?.email}</p>
             </div>
           </div>
-          <button onClick={logout} className="btn-ghost mt-3 w-full justify-center">
+          {!devGuest && <button onClick={logout} className="btn-ghost mt-3 w-full justify-center">
             Sign out
-          </button>
+          </button>}
         </div>
       </aside>
     </>

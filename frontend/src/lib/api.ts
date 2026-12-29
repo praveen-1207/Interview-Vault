@@ -1,11 +1,17 @@
 import axios, { AxiosError } from 'axios'
 import type { User } from '@/types'
 
-const TOKEN_KEY = 'iv_access'
-const REFRESH_KEY = 'iv_refresh'
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim()
 
-export const API_BASE_URL = (configuredApiUrl || 'http://localhost:8000/api/v1').replace(/\/+$/, '')
+export const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? '/api/v1' : 'http://localhost:8000/api/v1')).replace(/\/+$/, '')
+const loopback = ['localhost', '127.0.0.1', '[::1]']
+export const devGuest = import.meta.env.DEV && import.meta.env.VITE_DEV_GUEST === 'true'
+  && loopback.includes(window.location.hostname)
+  && loopback.includes(new URL(API_BASE_URL, window.location.origin).hostname)
+
+// Never overwrite a developer's normal signed-in session with a guest token.
+const TOKEN_KEY = devGuest ? 'iv_dev_access' : 'iv_access'
+const REFRESH_KEY = devGuest ? 'iv_dev_refresh' : 'iv_refresh'
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -34,7 +40,8 @@ async function attemptRefresh(): Promise<string | null> {
     localStorage.setItem(TOKEN_KEY, data.access_token)
     localStorage.setItem(REFRESH_KEY, data.refresh_token)
     return data.access_token
-  } catch {
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status !== 401) throw error
     localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(REFRESH_KEY)
     return null
@@ -52,9 +59,8 @@ api.interceptors.response.use(
       !original.url?.endsWith('/auth/refresh')
     ) {
       original._retried = true
-      refreshPromise = refreshPromise ?? attemptRefresh()
+      refreshPromise ??= attemptRefresh().finally(() => { refreshPromise = null })
       const token = await refreshPromise
-      refreshPromise = null
       if (token) {
         original.headers.Authorization = `Bearer ${token}`
         return api(original)
@@ -65,6 +71,33 @@ api.interceptors.response.use(
 )
 
 export type AuthPayload = { access_token: string; refresh_token: string; user: User }
+
+let pendingGuest: Promise<User> | undefined
+
+export function openDevVault(): Promise<User> {
+  if (!devGuest) throw new Error('Development access is disabled')
+  // StrictMode can mount twice while the first request is still pending.
+  pendingGuest ??= restoreOrCreateDevVault().finally(() => { pendingGuest = undefined })
+  return pendingGuest
+}
+
+async function restoreOrCreateDevVault(): Promise<User> {
+  if (localStorage.getItem(TOKEN_KEY) || localStorage.getItem(REFRESH_KEY)) {
+    try {
+      return (await api.get<User>('/auth/me')).data
+    } catch (error) {
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) throw error
+      clearSession()
+    }
+  }
+  const { data } = await api.post<AuthPayload>('/auth/register', {
+    name: 'Development Guest',
+    email: `guest-${crypto.randomUUID()}@example.com`,
+    password: crypto.randomUUID() + crypto.randomUUID(),
+  })
+  setSession(data)
+  return data.user
+}
 
 export function setSession(payload: AuthPayload) {
   localStorage.setItem(TOKEN_KEY, payload.access_token)
