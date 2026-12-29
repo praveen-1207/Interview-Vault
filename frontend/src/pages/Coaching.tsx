@@ -1,3 +1,5 @@
+import { scan, session as exampleSession } from '@/lib/exampleReports'
+import { examples } from '@/lib/examples'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, demo, getErrorMessage } from '@/lib/api'
@@ -6,10 +8,9 @@ import { useAuth } from '@/features/auth/AuthContext'
 type Question = { question: string; generated?: boolean; topic: string; source_id?: string }
 type Session = {
   current?: Question
-  history: (Question & { answer: string; score?: number; feedback?: object })[]
+  history: { question: string; generated?: boolean; answer: string; score?: number; feedback?: object }[]
   limit: number
-  remaining: number
-  report?: object
+  report?: object | string
 }
 type Scan = {
   ats: number
@@ -160,6 +161,11 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
         <section className={panel + ' break-words'}>
           {entry ? (
             <>
+              {entry.id === 'example' && (
+                <p className="text-xs font-semibold text-indigo-700">
+                  Sample report / Fictional scores
+                </p>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{entry.role}</h2>
                 <button
@@ -372,6 +378,28 @@ export default function Coaching({ kind }: { kind: 'sessions' | 'resumes' }) {
           )}
         </section>
         <aside className={panel + ' print:hidden'}>
+          {!demo && (
+            <section className="space-y-3 border-b pb-4">
+              <h2 className="font-semibold">Sample reports</h2>
+              {[0, 1, 2].map((index) => (
+                <button
+                  type="button"
+                  disabled={busy}
+                  key={index}
+                  className="block text-left text-indigo-700 hover:underline"
+                  onClick={() => {
+                    const report = chat ? exampleSession(index, 2, true) : scan(index)
+                    setEntry({ ...report, id: 'example' })
+                    setError('')
+                    setAnswer('')
+                  }}
+                >
+                  {examples[index][2]}
+                  <span className="block text-xs text-slate-500">{examples[index][0]}</span>
+                </button>
+              ))}
+            </section>
+          )}
           <h2 className="font-semibold">History</h2>
           {history.isLoading && <p>Loading…</p>}
           {history.error && <p role="alert">{getErrorMessage(history.error)}</p>}

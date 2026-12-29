@@ -1,3 +1,4 @@
+import { ExampleQuestions, matchingQuestions, withSampleCompanies } from '@/features/interviews/Examples'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CategoryBadge, difficultyLabel } from '@/components/ui/Badge'
@@ -32,6 +33,7 @@ export function CommunityPage() {
     page_size: 12,
   })
   const { data, isLoading, isError } = useCommunityQuestions(filters)
+  const samples = matchingQuestions(filters, data?.items.length ?? 0)
   const { data: companies } = usePublicCompanies()
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1
 
@@ -73,7 +75,7 @@ export function CommunityPage() {
             onChange={(event) => setFilter('company', event.target.value)}
           >
             <option value="">All companies</option>
-            {(companies ?? []).map((company) => (
+            {withSampleCompanies(companies).map((company) => (
               <option key={company.id} value={company.name}>
                 {company.name}
               </option>
@@ -151,7 +153,7 @@ export function CommunityPage() {
           title="Could not load community questions"
           description="Check your connection and try again."
         />
-      ) : !data || data.items.length === 0 ? (
+      ) : !data || data.items.length === 0 ? (samples.exact.length || samples.alternatives.length) ? null : (
         <EmptyState
           icon="✦"
           title="No questions found"
@@ -229,6 +231,7 @@ export function CommunityPage() {
           )}
         </>
       )}
+      <ExampleQuestions rows={samples} />
     </div>
   )
 }

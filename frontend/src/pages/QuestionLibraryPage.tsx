@@ -1,3 +1,4 @@
+import { ExampleQuestions, matchingQuestions, withSampleCompanies } from '@/features/interviews/Examples'
 import { useState } from 'react'
 import { useCompanies } from '@/features/interviews/hooks'
 import { useQuestions } from '@/features/questions/hooks'
@@ -9,6 +10,7 @@ export function QuestionLibraryPage() {
   const [filters, setFilters] = useState<QuestionFilters>({ sort: 'newest' })
   const { data: companies } = useCompanies()
   const { data, isLoading } = useQuestions(filters)
+  const samples = matchingQuestions(filters, data?.length ?? 0)
 
   return (
     <div className="space-y-5">
@@ -33,7 +35,7 @@ export function QuestionLibraryPage() {
           onChange={(e) => setFilters((f) => ({ ...f, company: e.target.value || undefined }))}
         >
           <option value="">All companies</option>
-          {(companies ?? []).map((c) => (
+          {withSampleCompanies(companies).map((c) => (
             <option key={c.id} value={c.name}>
               {c.name}
             </option>
@@ -101,7 +103,7 @@ export function QuestionLibraryPage() {
 
       {isLoading ? (
         <Spinner />
-      ) : !data || data.length === 0 ? (
+      ) : !data || data.length === 0 ? (samples.exact.length || samples.alternatives.length) ? null : (
         <EmptyState
           icon="✎"
           title="No questions match"
@@ -114,6 +116,7 @@ export function QuestionLibraryPage() {
           ))}
         </div>
       )}
+      <ExampleQuestions rows={samples} />
     </div>
   )
 }

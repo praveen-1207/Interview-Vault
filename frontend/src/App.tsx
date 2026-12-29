@@ -8,6 +8,7 @@ import { Spinner } from '@/components/ui/Card'
 import { demo, devGuest } from '@/lib/api'
 
 const LandingPage = lazy(() => import('@/pages/LandingPage').then((m) => ({ default: m.LandingPage })))
+const ExampleDetail = lazy(() => import('@/features/interviews/Examples').then(m => ({default: m.ExampleDetail})))
 const Coaching = lazy(() => import('@/pages/Coaching'))
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })))
 const RegisterPage = lazy(() => import('@/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })))
@@ -62,6 +63,7 @@ export function App() {
               <Route path="/saved" element={<SavedExperiencesPage />} />
               <Route path="/interviews" element={<InterviewsPage />} />
               <Route path="/interviews/new" element={<InterviewFormPage />} />
+              <Route path="/interviews/examples/:id" element={<ExampleDetail />} />
               <Route path="/interviews/:id" element={<InterviewDetailPage />} />
               <Route path="/interviews/:id/edit" element={<InterviewFormPage />} />
               <Route path="/questions" element={<QuestionLibraryPage />} />

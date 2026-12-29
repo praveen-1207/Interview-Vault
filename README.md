@@ -24,6 +24,14 @@ response, the explanation, and the concepts you missed) for every question.
 - **Dashboard analytics** — total/selected/waiting/rejected counts, success rate, monthly activity chart, company distribution, recent activity
 - **Profile** — update display name, change password
 
+## Examples in the main site
+
+Open Dashboard or My Interviews for 15 Tamil Nadu examples alongside your own records.
+Use Include samples to hide the fictional rows. Question Library and Community include
+45 sample questions with answers. Saved starts with three examples. Sample bookmarks
+are stored in the current browser per account. The chatbot and Resume Analyzer include
+sample reports. These built-in examples do not change live analytics or consume AI quota.
+
 ## Explore the Tamil Nadu demo
 
 Run `npm run dev` and open [HirePilot demo](http://localhost:5173/demo).

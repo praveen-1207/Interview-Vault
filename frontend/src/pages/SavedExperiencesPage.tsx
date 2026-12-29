@@ -1,3 +1,5 @@
+import { ExampleCards } from '@/features/interviews/Examples'
+import { demo } from '@/lib/api'
 import { Link } from 'react-router-dom'
 import { EmptyState, Spinner } from '@/components/ui/Card'
 import { formatDate } from '@/lib/utils'
@@ -18,9 +20,10 @@ export function SavedExperiencesPage() {
         </p>
       </div>
 
+      <ExampleCards saved />
       {isLoading ? (
         <Spinner />
-      ) : !data || data.length === 0 ? (
+      ) : !data || data.length === 0 ? !demo ? <p className="text-sm text-slate-600">Your personal bookmarks will appear here.</p> : (
         <EmptyState
           icon="★"
           title="Nothing saved yet"

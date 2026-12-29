@@ -1,3 +1,4 @@
+import { SampleBadge, sampleInterviews } from '@/features/interviews/Examples'
 import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { EmptyState, Spinner } from '@/components/ui/Card'
@@ -10,14 +11,19 @@ export function InterviewsPage() {
   const [status, setStatus] = useState<string>('')
   const [q, setQ] = useState('')
   const filters = useMemo(() => ({ status: status || undefined, q: q || undefined }), [status, q])
-  const { data, isLoading } = useInterviews(filters)
+  const { data: real, isLoading } = useInterviews(filters)
+  const [includeSamples, setIncludeSamples] = useState(true)
+  const { exact: samples, alternatives } = sampleInterviews(q, status, real?.length ?? 0)
+  const data = [...(real ?? []), ...(includeSamples ? [...samples, ...alternatives] : [])]
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-zinc-900">Interviews</h1>
-          <p className="text-sm text-zinc-500">Every interview you've logged, searchable.</p>
+          <p className="text-sm text-zinc-500">
+            Search your interviews and fictional Tamil Nadu examples.
+          </p>
         </div>
         <Link to="/interviews/new" className="btn-primary">
           + New Interview
@@ -43,6 +49,16 @@ export function InterviewsPage() {
           <option value="rejected">Rejected</option>
           <option value="in_progress">In progress</option>
         </select>
+        {!!(samples.length || alternatives.length) && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={includeSamples}
+              onChange={(e) => setIncludeSamples(e.target.checked)}
+            />
+            Include samples ({samples.length} matching)
+          </label>
+        )}
       </div>
 
       {isLoading ? (
@@ -65,7 +81,7 @@ export function InterviewsPage() {
           }
         />
       ) : (
-        <div className="card overflow-hidden">
+        <div className="card overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-zinc-200 bg-zinc-50 text-xs uppercase tracking-wide text-zinc-500">
               <tr>
@@ -80,7 +96,26 @@ export function InterviewsPage() {
             <tbody className="divide-y divide-zinc-100">
               {data.map((interview) => (
                 <tr key={interview.id} className="transition hover:bg-zinc-50">
-                  <td className="px-5 py-3 font-medium text-zinc-900">{interview.company.name}</td>
+                  <td className="px-5 py-3 font-medium text-zinc-900">
+                    <Link
+                      to={
+                        'city' in interview
+                          ? '/interviews/examples/' + interview.id
+                          : '/interviews/' + interview.id
+                      }
+                    >
+                      {interview.company.name}
+                    </Link>
+                    {'city' in interview && (
+                      <div className="mt-1 text-xs text-slate-600">
+                        <SampleBadge />{' '}
+                        {alternatives.includes(interview) && (
+                          <strong className="block text-amber-800">Outside your filters</strong>
+                        )}{' '}
+                        {interview.city} / {interview.candidate}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-5 py-3 text-zinc-600">{interview.role}</td>
                   <td className="px-5 py-3 text-zinc-500">{formatDate(interview.date)}</td>
                   <td className="px-5 py-3">
@@ -89,7 +124,11 @@ export function InterviewsPage() {
                   <td className="px-5 py-3 capitalize text-zinc-500">{interview.interview_type}</td>
                   <td className="px-5 py-3 text-right">
                     <Link
-                      to={`/interviews/${interview.id}`}
+                      to={
+                        'city' in interview
+                          ? '/interviews/examples/' + interview.id
+                          : '/interviews/' + interview.id
+                      }
                       className="text-sm font-medium text-indigo-600 hover:underline"
                     >
                       View →

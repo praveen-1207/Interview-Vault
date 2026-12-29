@@ -1,3 +1,5 @@
+import { examples } from '@/lib/examples'
+import { withSampleCompanies } from './Examples'
 import { Modal } from '@/components/ui/Modal'
 import type { Company } from '@/types'
 import type { InterviewDetailsDraft } from './experienceTypes'
@@ -47,7 +49,7 @@ export function InterviewDetailsModal({
               autoComplete="organization"
             />
             <datalist id="experience-company-suggestions">
-              {companies.map((company) => <option key={company.id} value={company.name} />)}
+              {withSampleCompanies(companies).map((company) => <option key={company.id} value={company.name} />)}
             </datalist>
             <p className="mt-1 text-xs text-slate-400">
               Empty company names appear as “Company Not Specified”.
@@ -60,6 +62,7 @@ export function InterviewDetailsModal({
             </label>
             <input
               id="experience-role"
+              list="experience-role-suggestions"
               className="input"
               value={details.role}
               onChange={(event) => onChange('role', event.target.value)}
@@ -68,6 +71,9 @@ export function InterviewDetailsModal({
               aria-invalid={Boolean(errors.role)}
               aria-describedby={errors.role ? 'experience-role-error' : undefined}
             />
+            <datalist id="experience-role-suggestions">
+              {examples.map(([, , role]) => <option key={role} value={role} />)}
+            </datalist>
             {errors.role && (
               <p id="experience-role-error" className="mt-1 text-xs text-rose-600">
                 {errors.role}

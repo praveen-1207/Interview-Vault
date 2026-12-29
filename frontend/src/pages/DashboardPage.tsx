@@ -1,3 +1,4 @@
+import { ExampleCards } from '@/features/interviews/Examples'
 import { useAuth } from '@/features/auth/AuthContext'
 import { ArrowUpRight, BriefcaseBusiness, FileSearch, Library, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -74,6 +75,7 @@ export function DashboardPage() {
       { icon: Users, label: 'Read experiences', path: '/community', hint: 'See how other candidates approached their interviews.' },
     ]
     return <div className="space-y-6">{heading}
+      <ExampleCards />
       <h2 className="text-lg font-semibold">Get started</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {actions.map(({icon: Icon, label, path, hint}) => (
@@ -94,6 +96,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       {heading}
+      <ExampleCards />
       <h2 className="text-lg font-semibold">Interview outcomes</h2>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total interviews" value={s.total} />
